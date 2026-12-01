@@ -131,3 +131,6 @@ export const searchChatUsers = (
     take,
     orderBy: { createdAt: "desc" as const },
   });
+
+  export const countMessages = (conversationId: string) =>
+  prisma.message.count({ where: { conversationId } });

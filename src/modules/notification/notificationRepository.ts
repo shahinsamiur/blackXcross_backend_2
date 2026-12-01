@@ -1,5 +1,6 @@
 import { prisma } from "../../lib/prisma.js";
-import { Prisma, NotificationType } from "../../../generated/prisma/client.js";
+import { Prisma } from "../../../generated/prisma/client.js";
+import { CreateNotificationInput } from "./notificationTypes.js";
 
 const notificationInclude = {
   actor: { select: { id: true, name: true, username: true, avatar: true } },
@@ -29,12 +30,17 @@ export const markAllAsRead = (userId: string) =>
 export const deleteNotification = (id: string) =>
   prisma.notification.delete({ where: { id } });
 
-export const createNotification = (data: {
-  userId: string;
-  actorId?: string;
-  type: NotificationType;
-  title: string;
-  message?: string;
-  referenceId?: string;
-  referenceType?: string;
-}) => prisma.notification.create({ data });
+export const createNotification = (data: CreateNotificationInput) =>
+  prisma.notification.create({ data, include: notificationInclude });
+
+export const findDuplicateNotification = (data: CreateNotificationInput) =>
+  prisma.notification.findFirst({
+    where: {
+      userId: data.userId,
+      actorId: data.actorId,
+      type: data.type,
+      title: data.title,
+      referenceId: data.referenceId,
+    },
+    select: { id: true },
+  });

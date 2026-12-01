@@ -1,6 +1,6 @@
 import AppError from "../../shared/utils/AppError.js";
-import { Role, PublishState, Prisma } from "../../../generated/prisma/client.js";
-import * as theoryRepository from "./theoryRepository.js";
+import { Role, PublishState, Prisma, NotificationType } from "../../../generated/prisma/client.js";
+import * as notificationService from "../notification/notificationService.js";
 import * as caseRepository from "../case/caseRepository.js";
 import { AdminTheoryQuery } from "./theoryTypes.js";
 
@@ -77,14 +77,38 @@ export const getAllTheories = async (requesterRole: Role | undefined, query: Adm
   };
 };
 
-export const updateTheory = async (id: string, requesterId: string, requesterRole: Role, data: { title?: string; content?: string }) => {
+export const upvoteTheory = async (id: string, userId: string) => {
   const theory = await theoryRepository.findTheoryById(id);
   if (!theory) {
     throw new AppError("Theory not found", 404);
   }
-  assertOwner(theory, requesterId, requesterRole);
 
-  return theoryRepository.updateTheory(id, data);
+  const removed = await theoryRepository.removeUpvote(userId, id);
+  if (removed.count > 0) {
+    return { upvoted: false };
+  }
+
+  let created = true;
+  try {
+    await theoryRepository.upvoteTheory(userId, id);
+  } catch (error: any) {
+    if (error.code !== "P2002") throw error;
+    created = false;
+  }
+
+  if (created) {
+    await notificationService.notifyUser({
+      userId: theory.userId,
+      actorId: userId,
+      type: NotificationType.UPVOTE,
+      title: "upvoted your theory",
+      message: theory.title,
+      referenceId: theory.caseId,
+      referenceType: "CASE",
+    });
+  }
+
+  return { upvoted: true };
 };
 
 export const deleteTheory = async (id: string, requesterId: string, requesterRole: Role) => {

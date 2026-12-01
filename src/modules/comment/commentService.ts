@@ -1,8 +1,9 @@
 import AppError from "../../shared/utils/AppError.js";
-import { Role, Prisma } from "../../../generated/prisma/client.js";
+import { Role, Prisma, NotificationType } from "../../../generated/prisma/client.js";
 import * as commentRepository from "./commentRepository.js";
 import { UpdateCommentInput, AdminCommentQuery } from "./commentTypes.js";
-
+import * as theoryRepository from "../theory/theoryRepository.js";
+import * as notificationService from "../notification/notificationService.js";
 const assertOwner = (
   comment: { userId: string },
   requesterId: string,
@@ -22,13 +23,44 @@ const withLikeState = <T extends WithLikes>(comment: T) => {
   const { likes, _count, ...rest } = comment;
   return { ...rest, likeCount: _count.likes, likedByMe: likes.length > 0 };
 };
+const notifyCommentActivity = async (
+  actorId: string,
+  theoryId: string,
+  parentAuthorId?: string,
+) => {
+  const theory = await theoryRepository.findTheoryById(theoryId);
+  if (!theory) return;
 
+  if (parentAuthorId) {
+    await notificationService.notifyUser({
+      userId: parentAuthorId,
+      actorId,
+      type: NotificationType.REPLY,
+      title: "replied to your comment",
+      message: theory.title,
+      referenceId: theory.caseId,
+      referenceType: "CASE",
+    });
+    return;
+  }
+
+  await notificationService.notifyUser({
+    userId: theory.userId,
+    actorId,
+    type: NotificationType.COMMENT,
+    title: "commented on your theory",
+    message: theory.title,
+    referenceId: theory.caseId,
+    referenceType: "CASE",
+  });
+};
 export const createComment = async (data: {
   content: string;
   userId: string;
   theoryId: string;
   parentId?: string;
 }) => {
+  let parentAuthorId: string | undefined;
   if (data.parentId) {
     const parent = await commentRepository.findCommentById(data.parentId);
     if (!parent) {
@@ -37,8 +69,12 @@ export const createComment = async (data: {
     if (parent.theoryId !== data.theoryId) {
       throw new AppError("Parent comment does not belong to this theory", 400);
     }
+    parentAuthorId = parent.userId;
   }
-  return commentRepository.createComment(data);
+
+  const comment = await commentRepository.createComment(data);
+  await notifyCommentActivity(data.userId, data.theoryId, parentAuthorId);
+  return comment;
 };
 
 export const createReply = async (
@@ -51,11 +87,43 @@ export const createReply = async (
     throw new AppError("Parent comment not found", 404);
   }
 
-  return commentRepository.createComment({
+  const comment = await commentRepository.createComment({
     content,
     userId,
     theoryId: parent.theoryId,
     parentId: parent.id,
+  });
+  await notifyCommentActivity(userId, parent.theoryId, parent.userId);
+  return comment;
+};
+
+export const likeComment = async (id: string, userId: string) => {
+  const comment = await commentRepository.findCommentById(id);
+  if (!comment) {
+    throw new AppError("Comment not found", 404);
+  }
+
+  let created = true;
+  try {
+    await commentRepository.likeComment(userId, id);
+  } catch (error: any) {
+    if (error.code !== "P2002") throw error;
+    created = false;
+  }
+
+  if (!created) return;
+
+  const theory = await theoryRepository.findTheoryById(comment.theoryId);
+  if (!theory) return;
+
+  await notificationService.notifyUser({
+    userId: comment.userId,
+    actorId: userId,
+    type: NotificationType.UPVOTE,
+    title: "liked your comment",
+    message: theory.title,
+    referenceId: theory.caseId,
+    referenceType: "CASE",
   });
 };
 
@@ -142,19 +210,6 @@ export const deleteComment = async (
   }
   assertOwner(comment, requesterId, requesterRole);
   await commentRepository.deleteComment(id);
-};
-
-export const likeComment = async (id: string, userId: string) => {
-  const comment = await commentRepository.findCommentById(id);
-  if (!comment) {
-    throw new AppError("Comment not found", 404);
-  }
-
-  try {
-    await commentRepository.likeComment(userId, id);
-  } catch (error: any) {
-    if (error.code !== "P2002") throw error;
-  }
 };
 
 export const unlikeComment = async (id: string, userId: string) => {

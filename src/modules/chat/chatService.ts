@@ -3,7 +3,8 @@ import { emitToUser } from "../../lib/socket.js";
 import * as chatRepository from "./chatRepository.js";
 import { isUserOnline } from "./chatSocket.js";
 import { ConversationResponse } from "./chatTypes.js";
-
+import { NotificationType } from "../../../generated/prisma/client.js";
+import * as notificationService from "../notification/notificationService.js";
 const MESSAGE_PAGE_SIZE = 100;
 const USER_SEARCH_LIMIT = 8;
 
@@ -79,13 +80,15 @@ export const sendMessage = async (
   if (!content && !attachmentUrl) {
     throw new AppError("Message cannot be empty", 400);
   }
+
+  const isFirstMessage =
+    (await chatRepository.countMessages(conversationId)) === 0;
+
   const message = await chatRepository.createMessage({
     conversationId,
     senderId: userId,
     content,
-    ...(attachmentUrl
-      ? { messageType: "IMAGE" as const, attachmentUrl }
-      : {}),
+    ...(attachmentUrl ? { messageType: "IMAGE" as const, attachmentUrl } : {}),
   });
 
   const participantIds =
@@ -93,6 +96,24 @@ export const sendMessage = async (
   participantIds.forEach((participantId) =>
     emitToUser(participantId, "message:new", message),
   );
+
+  if (isFirstMessage) {
+    await Promise.all(
+      participantIds
+        .filter((participantId) => participantId !== userId)
+        .map((recipientId) =>
+          notificationService.notifyUser({
+            userId: recipientId,
+            actorId: userId,
+            type: NotificationType.MESSAGE,
+            title: "sent you a message",
+            referenceId: conversationId,
+            referenceType: "CONVERSATION",
+          }),
+        ),
+    );
+  }
+
   return message;
 };
 

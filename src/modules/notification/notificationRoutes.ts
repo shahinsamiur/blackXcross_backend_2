@@ -40,4 +40,15 @@ router.post("/read-all", authMiddleware, notificationController.markAllAsRead);
  */
 router.delete("/:id", authMiddleware, notificationController.deleteNotification);
 
+
+/**
+ * @openapi
+ * /api/notifications/unread-count:
+ *   get:
+ *     tags: [Notifications]
+ *     summary: Get the number of unread notifications
+ */
+router.get("/unread-count", authMiddleware, notificationController.getUnreadCount);
+
+
 export default router;

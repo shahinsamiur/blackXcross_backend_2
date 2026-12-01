@@ -1,6 +1,7 @@
 import AppError from "../../shared/utils/AppError.js";
 import * as groupRepository from "./groupRepository.js";
-import { GroupRole, Role } from "../../../generated/prisma/client.js";
+import { GroupRole, Role, NotificationType } from "../../../generated/prisma/client.js";
+import * as notificationService from "../notification/notificationService.js";
 import {
   CreateGroupInput,
   UpdateGroupInput,
@@ -93,7 +94,7 @@ export const inviteMember = async (
   requesterRole: Role,
   targetUserId: string,
 ) => {
-  await assertGroupExists(groupId);
+  const group = await assertGroupExists(groupId);
   await assertOwnerOrAdmin(groupId, requesterId, requesterRole);
 
   const existing = await groupRepository.findMember(groupId, targetUserId);
@@ -101,7 +102,19 @@ export const inviteMember = async (
     throw new AppError("User is already a member of this group", 409);
   }
 
-  return groupRepository.createMember(groupId, targetUserId, GroupRole.MEMBER);
+  const member = await groupRepository.createMember(groupId, targetUserId, GroupRole.MEMBER);
+
+  await notificationService.notifyUser({
+    userId: targetUserId,
+    actorId: requesterId,
+    type: NotificationType.GROUP_ACTIVITY,
+    title: "added you to a group",
+    message: group.name,
+    referenceId: groupId,
+    referenceType: "GROUP",
+  });
+
+  return member;
 };
 
 export const joinGroup = async (groupId: string, userId: string) => {

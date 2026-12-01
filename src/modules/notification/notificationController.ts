@@ -45,3 +45,13 @@ export const deleteNotification = async (req: Request, res: Response, next: Next
     next(error);
   }
 };
+
+export const getUnreadCount = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const result = await notificationService.getUnreadCount(userId);
+    sendResponse(res, 200, true, "Unread count fetched successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
