@@ -19,6 +19,8 @@ import reportRoutes from "./modules/report/reportRoutes.js";
 import adminRoutes from "./modules/admin/adminRoutes.js";
 import moderationRoutes from "./modules/moderation/moderationRoutes.js";
 import dashboardRoutes from "./modules/dashboard/dashboardRoutes.js";
+import chatRoutes from "./modules/chat/chatRoutes.js";
+import allowedOrigins from "./config/allowedOrigins.js";
 import cookieParser from "cookie-parser";
 const app: Application = express();
 
@@ -73,13 +75,7 @@ const swaggerCustomCss = `
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-      "http://192.168.0.105:3000",
-      "https://black-xcross.vercel.app",
-      "https://blackcross.net",
-      "https://www.blackcross.net",
-    ],
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -125,6 +121,7 @@ app.use("/api/reports", reportRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/moderation", moderationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api", chatRoutes);
 app.use(errorHandler);
 
 export default app;

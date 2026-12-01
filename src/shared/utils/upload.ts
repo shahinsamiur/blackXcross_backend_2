@@ -51,7 +51,6 @@ const uniqueFilename = (file: Express.Multer.File): string => {
   return `${crypto.randomUUID()}${ext}`;
 };
 
-
 const thumbnailStorage = multer.diskStorage({
   destination: (req: Request, file: Express.Multer.File, cb) => {
     const dir = `${CASES_ROOT}/_pending`;
@@ -62,7 +61,10 @@ const thumbnailStorage = multer.diskStorage({
     cb(null, uniqueFilename(file));
   },
 });
-export const caseImageUpload = multer({ storage: thumbnailStorage, fileFilter });
+export const caseImageUpload = multer({
+  storage: thumbnailStorage,
+  fileFilter,
+});
 
 const galleryStorage = multer.diskStorage({
   destination: (req: Request, file: Express.Multer.File, cb) => {
@@ -74,7 +76,10 @@ const galleryStorage = multer.diskStorage({
     cb(null, uniqueFilename(file));
   },
 });
-export const caseGalleryUpload = multer({ storage: galleryStorage, fileFilter });
+export const caseGalleryUpload = multer({
+  storage: galleryStorage,
+  fileFilter,
+});
 
 const evidenceStorage = multer.diskStorage({
   destination: (req: Request, file: Express.Multer.File, cb) => {
@@ -86,8 +91,6 @@ const evidenceStorage = multer.diskStorage({
     cb(null, uniqueFilename(file));
   },
 });
-
-
 
 const AVATARS_DIR = "uploads/avatars";
 const AVATAR_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
@@ -117,6 +120,24 @@ const avatarFileFilter = (
 
 export const avatarUpload = multer({
   storage: avatarStorage,
+  fileFilter: avatarFileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+const CHAT_DIR = "uploads/chat";
+
+const chatImageStorage = multer.diskStorage({
+  destination: (req: Request, file: Express.Multer.File, cb) => {
+    ensureDir(CHAT_DIR);
+    cb(null, CHAT_DIR);
+  },
+  filename: (req: Request, file: Express.Multer.File, cb) => {
+    cb(null, uniqueFilename(file));
+  },
+});
+
+export const chatImageUpload = multer({
+  storage: chatImageStorage,
   fileFilter: avatarFileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 });

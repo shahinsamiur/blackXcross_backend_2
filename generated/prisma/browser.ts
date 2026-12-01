@@ -38,6 +38,21 @@ export type Case = Prisma.CaseModel
  */
 export type CaseFile = Prisma.CaseFileModel
 /**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model ConversationParticipant
+ * 
+ */
+export type ConversationParticipant = Prisma.ConversationParticipantModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel
+/**
  * Model Comment
  * 
  */
