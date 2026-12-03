@@ -2,10 +2,14 @@ import { Router } from "express";
 import * as chatController from "./chatController.js";
 import authMiddleware from "../../shared/middleware/authMiddleware.js";
 import validate from "../../shared/middleware/validate.js";
-import { chatImageUpload } from "../../shared/utils/upload.js";
+import { avatarUpload, chatImageUpload } from "../../shared/utils/upload.js";
 import {
+  addMembersSchema,
   createConversationSchema,
+  createGroupSchema,
   sendMessageSchema,
+  updateGroupSchema,
+  updateMemberRoleSchema,
 } from "./chatValidators.js";
 
 const router = Router();
@@ -31,6 +35,99 @@ router.post(
   authMiddleware,
   validate(createConversationSchema),
   chatController.createConversation,
+);
+
+/**
+ * @openapi
+ * /api/conversations/groups:
+ *   post:
+ *     tags: [Chat]
+ *     summary: Create a group chat (multipart - name, memberIds, optional avatar)
+ */
+router.post(
+  "/conversations/groups",
+  authMiddleware,
+  avatarUpload.single("avatar"),
+  validate(createGroupSchema),
+  chatController.createGroup,
+);
+
+/**
+ * @openapi
+ * /api/conversations/{id}:
+ *   patch:
+ *     tags: [Chat]
+ *     summary: Update a group's name, picture or add-members setting (admin only)
+ */
+router.patch(
+  "/conversations/:id",
+  authMiddleware,
+  avatarUpload.single("avatar"),
+  validate(updateGroupSchema),
+  chatController.updateGroup,
+);
+
+/**
+ * @openapi
+ * /api/conversations/{id}:
+ *   delete:
+ *     tags: [Chat]
+ *     summary: Delete a group (admin only)
+ */
+router.delete("/conversations/:id", authMiddleware, chatController.deleteGroup);
+
+/**
+ * @openapi
+ * /api/conversations/{id}/members:
+ *   post:
+ *     tags: [Chat]
+ *     summary: Add members to a group
+ */
+router.post(
+  "/conversations/:id/members",
+  authMiddleware,
+  validate(addMembersSchema),
+  chatController.addMembers,
+);
+
+/**
+ * @openapi
+ * /api/conversations/{id}/members/{userId}:
+ *   patch:
+ *     tags: [Chat]
+ *     summary: Change a member's role (admin only)
+ */
+router.patch(
+  "/conversations/:id/members/:userId",
+  authMiddleware,
+  validate(updateMemberRoleSchema),
+  chatController.updateMemberRole,
+);
+
+/**
+ * @openapi
+ * /api/conversations/{id}/members/{userId}:
+ *   delete:
+ *     tags: [Chat]
+ *     summary: Remove a member from a group (admin only)
+ */
+router.delete(
+  "/conversations/:id/members/:userId",
+  authMiddleware,
+  chatController.removeMember,
+);
+
+/**
+ * @openapi
+ * /api/conversations/{id}/leave:
+ *   post:
+ *     tags: [Chat]
+ *     summary: Leave a group
+ */
+router.post(
+  "/conversations/:id/leave",
+  authMiddleware,
+  chatController.leaveGroup,
 );
 
 /**

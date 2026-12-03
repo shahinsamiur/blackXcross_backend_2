@@ -21,10 +21,17 @@ export const findConversationsByUserId = (userId: string) =>
     orderBy: { updatedAt: "desc" as const },
   });
 
+export const findConversationById = (id: string, userId: string) =>
+  prisma.conversation.findUnique({
+    where: { id },
+    include: conversationInclude(userId),
+  });
+
 export const findDirectConversation = (userId: string, participantId: string) =>
   prisma.conversation.findFirst({
     where: {
       AND: [
+        { type: "DIRECT" },
         { participants: { some: { userId } } },
         { participants: { some: { userId: participantId } } },
       ],
@@ -38,12 +45,59 @@ export const createConversation = (userId: string, participantId: string) =>
     include: conversationInclude(userId),
   });
 
+export const createGroupConversation = (
+  creatorId: string,
+  data: { name: string; avatar?: string; memberIds: string[] },
+) =>
+  prisma.conversation.create({
+    data: {
+      type: "GROUP",
+      name: data.name,
+      avatar: data.avatar,
+      participants: {
+        create: [
+          { userId: creatorId, role: "ADMIN" },
+          ...data.memberIds.map((userId) => ({
+            userId,
+            role: "MEMBER" as const,
+          })),
+        ],
+      },
+    },
+    include: conversationInclude(creatorId),
+  });
+
+export const updateConversation = (
+  id: string,
+  userId: string,
+  data: { name?: string; avatar?: string; onlyAdminsCanAddMembers?: boolean },
+) =>
+  prisma.conversation.update({
+    where: { id },
+    data,
+    include: conversationInclude(userId),
+  });
+
+export const deleteConversation = (id: string) =>
+  prisma.conversation.delete({ where: { id } });
+
 export const userExists = async (id: string) =>
   (await prisma.user.count({ where: { id } })) > 0;
+
+export const findActiveUserIds = async (ids: string[]) => {
+  const users = await prisma.user.findMany({
+    where: { id: { in: ids }, status: "ACTIVE" },
+    select: { id: true },
+  });
+  return users.map(({ id }) => id);
+};
 
 export const findParticipant = (conversationId: string, userId: string) =>
   prisma.conversationParticipant.findUnique({
     where: { conversationId_userId: { conversationId, userId } },
+    include: {
+      conversation: { select: { type: true, onlyAdminsCanAddMembers: true } },
+    },
   });
 
 export const findParticipantIds = async (conversationId: string) => {
@@ -53,6 +107,37 @@ export const findParticipantIds = async (conversationId: string) => {
   });
   return participants.map(({ userId }) => userId);
 };
+
+export const findOtherParticipants = (
+  conversationId: string,
+  excludedUserId: string,
+) =>
+  prisma.conversationParticipant.findMany({
+    where: { conversationId, userId: { not: excludedUserId } },
+    orderBy: { joinedAt: "asc" as const },
+    select: { userId: true, role: true },
+  });
+
+export const addParticipants = (conversationId: string, userIds: string[]) =>
+  prisma.conversationParticipant.createMany({
+    data: userIds.map((userId) => ({ conversationId, userId })),
+    skipDuplicates: true,
+  });
+
+export const removeParticipant = (conversationId: string, userId: string) =>
+  prisma.conversationParticipant.delete({
+    where: { conversationId_userId: { conversationId, userId } },
+  });
+
+export const updateParticipantRole = (
+  conversationId: string,
+  userId: string,
+  role: "MEMBER" | "ADMIN",
+) =>
+  prisma.conversationParticipant.update({
+    where: { conversationId_userId: { conversationId, userId } },
+    data: { role },
+  });
 
 export const findConversationPartnerIds = async (userId: string) => {
   const partners = await prisma.conversationParticipant.findMany({
@@ -132,5 +217,5 @@ export const searchChatUsers = (
     orderBy: { createdAt: "desc" as const },
   });
 
-  export const countMessages = (conversationId: string) =>
+export const countMessages = (conversationId: string) =>
   prisma.message.count({ where: { conversationId } });

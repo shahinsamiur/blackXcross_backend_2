@@ -3,29 +3,50 @@ import { emitToUser } from "../../lib/socket.js";
 import * as chatRepository from "./chatRepository.js";
 import { isUserOnline } from "./chatSocket.js";
 import { ConversationResponse } from "./chatTypes.js";
-import { NotificationType } from "../../../generated/prisma/client.js";
+import {
+  ConversationType,
+  NotificationType,
+  ParticipantRole,
+} from "../../../generated/prisma/client.js";
 import * as notificationService from "../notification/notificationService.js";
 const MESSAGE_PAGE_SIZE = 100;
 const USER_SEARCH_LIMIT = 8;
+const MAX_GROUP_MEMBERS = 50;
 
 type ConversationRecord = Awaited<
   ReturnType<typeof chatRepository.createConversation>
 >;
 
+type ConversationEvent = "conversation:updated" | "conversation:removed";
+
 const toConversationResponse = (
   conversation: ConversationRecord,
 ): ConversationResponse => ({
   id: conversation.id,
-  participants: conversation.participants.map(({ user }) => ({
+  type: conversation.type,
+  name: conversation.name,
+  avatarUrl: conversation.avatar,
+  onlyAdminsCanAddMembers: conversation.onlyAdminsCanAddMembers,
+  participants: conversation.participants.map(({ user, role }) => ({
     id: user.id,
     username: user.username ?? user.name,
     avatarUrl: user.avatar ?? null,
     isOnline: isUserOnline(user.id),
+    role,
   })),
   lastMessage: conversation.messages[0] ?? null,
-  unreadCount: conversation._count.messages,
+  unreadCount:
+    conversation.type === ConversationType.GROUP
+      ? 0
+      : conversation._count.messages,
   updatedAt: conversation.updatedAt,
 });
+
+const emitConversationEvent = (
+  userIds: string[],
+  event: ConversationEvent,
+  conversationId: string,
+) => userIds.forEach((id) => emitToUser(id, event, { conversationId }));
 
 const assertParticipant = async (conversationId: string, userId: string) => {
   const participant = await chatRepository.findParticipant(
@@ -33,6 +54,42 @@ const assertParticipant = async (conversationId: string, userId: string) => {
     userId,
   );
   if (!participant) throw new AppError("Conversation not found", 404);
+  return participant;
+};
+
+const assertGroupMember = async (conversationId: string, userId: string) => {
+  const participant = await assertParticipant(conversationId, userId);
+  if (participant.conversation.type !== ConversationType.GROUP) {
+    throw new AppError("This is not a group conversation", 400);
+  }
+  return participant;
+};
+
+const assertGroupAdmin = async (conversationId: string, userId: string) => {
+  const participant = await assertGroupMember(conversationId, userId);
+  if (participant.role !== ParticipantRole.ADMIN) {
+    throw new AppError("Only group admins can do this", 403);
+  }
+  return participant;
+};
+
+const assertActiveUsers = async (userIds: string[]) => {
+  const activeIds = await chatRepository.findActiveUserIds(userIds);
+  if (activeIds.length !== userIds.length) {
+    throw new AppError("One or more users were not found", 404);
+  }
+};
+
+const getConversationResponse = async (
+  conversationId: string,
+  userId: string,
+) => {
+  const conversation = await chatRepository.findConversationById(
+    conversationId,
+    userId,
+  );
+  if (!conversation) throw new AppError("Conversation not found", 404);
+  return toConversationResponse(conversation);
 };
 
 export const getConversations = async (userId: string) => {
@@ -61,6 +118,195 @@ export const createConversation = async (
   return toConversationResponse(conversation);
 };
 
+export const createGroup = async (
+  userId: string,
+  name: string,
+  memberIds: string[],
+  avatarUrl?: string,
+) => {
+  const uniqueMemberIds = [...new Set(memberIds)].filter((id) => id !== userId);
+  if (uniqueMemberIds.length === 0) {
+    throw new AppError("Select at least one other member", 400);
+  }
+  if (uniqueMemberIds.length + 1 > MAX_GROUP_MEMBERS) {
+    throw new AppError(
+      `A group can have at most ${MAX_GROUP_MEMBERS} members`,
+      400,
+    );
+  }
+  await assertActiveUsers(uniqueMemberIds);
+
+  const conversation = await chatRepository.createGroupConversation(userId, {
+    name,
+    avatar: avatarUrl,
+    memberIds: uniqueMemberIds,
+  });
+  emitConversationEvent(
+    uniqueMemberIds,
+    "conversation:updated",
+    conversation.id,
+  );
+  return toConversationResponse(conversation);
+};
+
+export const updateGroup = async (
+  conversationId: string,
+  userId: string,
+  updates: { name?: string; onlyAdminsCanAddMembers?: boolean },
+  avatarUrl?: string,
+) => {
+  await assertGroupAdmin(conversationId, userId);
+
+  const data = {
+    ...(updates.name !== undefined ? { name: updates.name } : {}),
+    ...(updates.onlyAdminsCanAddMembers !== undefined
+      ? { onlyAdminsCanAddMembers: updates.onlyAdminsCanAddMembers }
+      : {}),
+    ...(avatarUrl ? { avatar: avatarUrl } : {}),
+  };
+  if (Object.keys(data).length === 0) {
+    throw new AppError("Nothing to update", 400);
+  }
+
+  const conversation = await chatRepository.updateConversation(
+    conversationId,
+    userId,
+    data,
+  );
+  const participantIds =
+    await chatRepository.findParticipantIds(conversationId);
+  emitConversationEvent(participantIds, "conversation:updated", conversationId);
+  return toConversationResponse(conversation);
+};
+
+export const addMembers = async (
+  conversationId: string,
+  userId: string,
+  memberIds: string[],
+) => {
+  const participant = await assertGroupMember(conversationId, userId);
+  if (
+    participant.conversation.onlyAdminsCanAddMembers &&
+    participant.role !== ParticipantRole.ADMIN
+  ) {
+    throw new AppError("Only group admins can add members", 403);
+  }
+
+  const existingIds = await chatRepository.findParticipantIds(conversationId);
+  const newIds = [...new Set(memberIds)].filter(
+    (id) => !existingIds.includes(id),
+  );
+  if (newIds.length === 0) {
+    throw new AppError("Selected users are already in this group", 400);
+  }
+  if (existingIds.length + newIds.length > MAX_GROUP_MEMBERS) {
+    throw new AppError(
+      `A group can have at most ${MAX_GROUP_MEMBERS} members`,
+      400,
+    );
+  }
+  await assertActiveUsers(newIds);
+
+  await chatRepository.addParticipants(conversationId, newIds);
+  emitConversationEvent(
+    [...existingIds, ...newIds],
+    "conversation:updated",
+    conversationId,
+  );
+  return getConversationResponse(conversationId, userId);
+};
+
+export const removeMember = async (
+  conversationId: string,
+  userId: string,
+  targetId: string,
+) => {
+  await assertGroupAdmin(conversationId, userId);
+  if (targetId === userId) {
+    throw new AppError("Use leave group to remove yourself", 400);
+  }
+
+  const target = await chatRepository.findParticipant(
+    conversationId,
+    targetId,
+  );
+  if (!target) throw new AppError("Member not found", 404);
+  if (target.role === ParticipantRole.ADMIN) {
+    throw new AppError("Demote this admin before removing them", 400);
+  }
+
+  await chatRepository.removeParticipant(conversationId, targetId);
+  const remainingIds = await chatRepository.findParticipantIds(conversationId);
+  emitConversationEvent([targetId], "conversation:removed", conversationId);
+  emitConversationEvent(remainingIds, "conversation:updated", conversationId);
+  return getConversationResponse(conversationId, userId);
+};
+
+export const leaveGroup = async (conversationId: string, userId: string) => {
+  const participant = await assertGroupMember(conversationId, userId);
+  const others = await chatRepository.findOtherParticipants(
+    conversationId,
+    userId,
+  );
+
+  if (others.length === 0) {
+    await chatRepository.deleteConversation(conversationId);
+    return;
+  }
+
+  const [successor] = others;
+  const needsNewAdmin =
+    participant.role === ParticipantRole.ADMIN &&
+    !others.some(({ role }) => role === ParticipantRole.ADMIN);
+  if (needsNewAdmin && successor) {
+    await chatRepository.updateParticipantRole(
+      conversationId,
+      successor.userId,
+      ParticipantRole.ADMIN,
+    );
+  }
+
+  await chatRepository.removeParticipant(conversationId, userId);
+  emitConversationEvent([userId], "conversation:removed", conversationId);
+  emitConversationEvent(
+    others.map((other) => other.userId),
+    "conversation:updated",
+    conversationId,
+  );
+};
+
+export const updateMemberRole = async (
+  conversationId: string,
+  userId: string,
+  targetId: string,
+  role: ParticipantRole,
+) => {
+  await assertGroupAdmin(conversationId, userId);
+  if (targetId === userId) {
+    throw new AppError("You cannot change your own role", 400);
+  }
+
+  const target = await chatRepository.findParticipant(
+    conversationId,
+    targetId,
+  );
+  if (!target) throw new AppError("Member not found", 404);
+
+  await chatRepository.updateParticipantRole(conversationId, targetId, role);
+  const participantIds =
+    await chatRepository.findParticipantIds(conversationId);
+  emitConversationEvent(participantIds, "conversation:updated", conversationId);
+  return getConversationResponse(conversationId, userId);
+};
+
+export const deleteGroup = async (conversationId: string, userId: string) => {
+  await assertGroupAdmin(conversationId, userId);
+  const participantIds =
+    await chatRepository.findParticipantIds(conversationId);
+  await chatRepository.deleteConversation(conversationId);
+  emitConversationEvent(participantIds, "conversation:removed", conversationId);
+};
+
 export const getMessages = async (conversationId: string, userId: string) => {
   await assertParticipant(conversationId, userId);
   const messages = await chatRepository.findMessagesByConversationId(
@@ -76,7 +322,7 @@ export const sendMessage = async (
   content: string,
   attachmentUrl?: string,
 ) => {
-  await assertParticipant(conversationId, userId);
+  const participant = await assertParticipant(conversationId, userId);
   if (!content && !attachmentUrl) {
     throw new AppError("Message cannot be empty", 400);
   }
@@ -97,7 +343,10 @@ export const sendMessage = async (
     emitToUser(participantId, "message:new", message),
   );
 
-  if (isFirstMessage) {
+  if (
+    isFirstMessage &&
+    participant.conversation.type === ConversationType.DIRECT
+  ) {
     await Promise.all(
       participantIds
         .filter((participantId) => participantId !== userId)
@@ -121,7 +370,8 @@ export const markAsRead = async (messageId: string, userId: string) => {
   const message = await chatRepository.findMessageById(messageId);
   if (!message) throw new AppError("Message not found", 404);
 
-  await assertParticipant(message.conversationId, userId);
+  const participant = await assertParticipant(message.conversationId, userId);
+  if (participant.conversation.type === ConversationType.GROUP) return;
   if (message.senderId === userId) {
     throw new AppError("You cannot mark your own message as read", 400);
   }

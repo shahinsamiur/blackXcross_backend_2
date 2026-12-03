@@ -3,6 +3,16 @@ import * as chatService from "./chatService.js";
 import sendResponse from "../../shared/utils/response.js";
 import AppError from "../../shared/utils/AppError.js";
 import fs from "fs";
+
+const getUploadedAvatarUrl = (req: Request): string | undefined =>
+  req.file
+    ? `${req.protocol}://${req.get("host")}/uploads/avatars/${req.file.filename}`
+    : undefined;
+
+const removeUploadedFile = async (req: Request): Promise<void> => {
+  if (req.file) await fs.promises.unlink(req.file.path).catch(() => undefined);
+};
+
 export const getConversations = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = (req as any).user.id;
@@ -18,6 +28,78 @@ export const createConversation = async (req: Request, res: Response, next: Next
     const userId = (req as any).user.id;
     const conversation = await chatService.createConversation(userId, req.body.participantId);
     sendResponse(res, 200, true, "Conversation ready", conversation);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createGroup = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const group = await chatService.createGroup(userId, req.body.name, req.body.memberIds, getUploadedAvatarUrl(req));
+    sendResponse(res, 201, true, "Group created successfully", group);
+  } catch (error) {
+    await removeUploadedFile(req);
+    next(error);
+  }
+};
+
+export const updateGroup = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const group = await chatService.updateGroup(req.params.id as string, userId, req.body, getUploadedAvatarUrl(req));
+    sendResponse(res, 200, true, "Group updated successfully", group);
+  } catch (error) {
+    await removeUploadedFile(req);
+    next(error);
+  }
+};
+
+export const deleteGroup = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    await chatService.deleteGroup(req.params.id as string, userId);
+    sendResponse(res, 200, true, "Group deleted successfully", null);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const addMembers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const group = await chatService.addMembers(req.params.id as string, userId, req.body.memberIds);
+    sendResponse(res, 200, true, "Members added successfully", group);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const removeMember = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const group = await chatService.removeMember(req.params.id as string, userId, req.params.userId as string);
+    sendResponse(res, 200, true, "Member removed successfully", group);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateMemberRole = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const group = await chatService.updateMemberRole(req.params.id as string, userId, req.params.userId as string, req.body.role);
+    sendResponse(res, 200, true, "Member role updated successfully", group);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const leaveGroup = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    await chatService.leaveGroup(req.params.id as string, userId);
+    sendResponse(res, 200, true, "You left the group", null);
   } catch (error) {
     next(error);
   }
