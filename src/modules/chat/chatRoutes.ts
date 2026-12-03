@@ -180,4 +180,18 @@ router.get(
   chatController.searchUsers,
 );
 
+
+
+router.get(
+  "/conversations/community-groups",
+  authMiddleware,
+  chatController.getCommunityGroups,
+);
+
+router.post(
+  "/conversations/:id/join",
+  authMiddleware,
+  chatController.joinGroup,
+);
+
 export default router;

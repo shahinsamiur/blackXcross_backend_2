@@ -17,14 +17,11 @@ export interface ConversationParticipantResponse {
   role: "MEMBER" | "ADMIN";
 }
 
-export interface ConversationResponse {
+export interface CommunityGroupResponse {
   id: string;
-  type: "DIRECT" | "GROUP";
-  name: string | null;
+  name: string;
   avatarUrl: string | null;
-  onlyAdminsCanAddMembers: boolean;
-  participants: ConversationParticipantResponse[];
-  lastMessage: MessageResponse | null;
-  unreadCount: number;
-  updatedAt: Date;
+  isPrivate: boolean;
+  memberCount: number;
+  isMember: boolean;
 }

@@ -28,6 +28,7 @@ export const createGroupSchema = yup.object({
     .max(MAX_GROUP_NAME_LENGTH, "Group name must be under 60 characters")
     .required("Group name is required"),
   memberIds: memberIdsSchema,
+  isPrivate: yup.boolean().required("Choose public or private"),
 });
 
 export const updateGroupSchema = yup.object({
@@ -37,6 +38,7 @@ export const updateGroupSchema = yup.object({
     .min(1, "Group name cannot be empty")
     .max(MAX_GROUP_NAME_LENGTH, "Group name must be under 60 characters"),
   onlyAdminsCanAddMembers: yup.boolean(),
+  isPrivate: yup.boolean(),
 });
 
 export const addMembersSchema = yup.object({

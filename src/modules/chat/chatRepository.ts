@@ -47,13 +47,19 @@ export const createConversation = (userId: string, participantId: string) =>
 
 export const createGroupConversation = (
   creatorId: string,
-  data: { name: string; avatar?: string; memberIds: string[] },
+  data: {
+    name: string;
+    avatar?: string;
+    isPrivate: boolean;
+    memberIds: string[];
+  },
 ) =>
   prisma.conversation.create({
     data: {
       type: "GROUP",
       name: data.name,
       avatar: data.avatar,
+      isPrivate: data.isPrivate,
       participants: {
         create: [
           { userId: creatorId, role: "ADMIN" },
@@ -70,12 +76,34 @@ export const createGroupConversation = (
 export const updateConversation = (
   id: string,
   userId: string,
-  data: { name?: string; avatar?: string; onlyAdminsCanAddMembers?: boolean },
+  data: {
+    name?: string;
+    avatar?: string;
+    onlyAdminsCanAddMembers?: boolean;
+    isPrivate?: boolean;
+  },
 ) =>
   prisma.conversation.update({
     where: { id },
     data,
     include: conversationInclude(userId),
+  });
+
+export const findCommunityGroups = (userId: string) =>
+  prisma.conversation.findMany({
+    where: {
+      type: "GROUP",
+      OR: [{ isPrivate: false }, { participants: { some: { userId } } }],
+    },
+    orderBy: { updatedAt: "desc" as const },
+    select: {
+      id: true,
+      name: true,
+      avatar: true,
+      isPrivate: true,
+      _count: { select: { participants: true } },
+      participants: { where: { userId }, select: { userId: true } },
+    },
   });
 
 export const deleteConversation = (id: string) =>
@@ -197,11 +225,7 @@ export const markMessagesRead = (
     data: { readAt },
   });
 
-export const searchChatUsers = (
-  userId: string,
-  query: string,
-  take: number,
-) =>
+export const searchChatUsers = (userId: string, query: string, take: number) =>
   prisma.user.findMany({
     where: {
       id: { not: userId },
@@ -219,3 +243,25 @@ export const searchChatUsers = (
 
 export const countMessages = (conversationId: string) =>
   prisma.message.count({ where: { conversationId } });
+export const countUnreadGroupMessages = (
+  conversationId: string,
+  userId: string,
+  since: Date,
+) =>
+  prisma.message.count({
+    where: {
+      conversationId,
+      senderId: { not: userId },
+      createdAt: { gt: since },
+    },
+  });
+
+export const advanceLastRead = (
+  conversationId: string,
+  userId: string,
+  upTo: Date,
+) =>
+  prisma.conversationParticipant.updateMany({
+    where: { conversationId, userId, lastReadAt: { lt: upTo } },
+    data: { lastReadAt: upTo },
+  });
