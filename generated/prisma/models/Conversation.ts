@@ -26,18 +26,33 @@ export type AggregateConversation = {
 
 export type ConversationMinAggregateOutputType = {
   id: string | null
+  type: $Enums.ConversationType | null
+  name: string | null
+  avatar: string | null
+  onlyAdminsCanAddMembers: boolean | null
+  isPrivate: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type ConversationMaxAggregateOutputType = {
   id: string | null
+  type: $Enums.ConversationType | null
+  name: string | null
+  avatar: string | null
+  onlyAdminsCanAddMembers: boolean | null
+  isPrivate: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type ConversationCountAggregateOutputType = {
   id: number
+  type: number
+  name: number
+  avatar: number
+  onlyAdminsCanAddMembers: number
+  isPrivate: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -46,18 +61,33 @@ export type ConversationCountAggregateOutputType = {
 
 export type ConversationMinAggregateInputType = {
   id?: true
+  type?: true
+  name?: true
+  avatar?: true
+  onlyAdminsCanAddMembers?: true
+  isPrivate?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type ConversationMaxAggregateInputType = {
   id?: true
+  type?: true
+  name?: true
+  avatar?: true
+  onlyAdminsCanAddMembers?: true
+  isPrivate?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type ConversationCountAggregateInputType = {
   id?: true
+  type?: true
+  name?: true
+  avatar?: true
+  onlyAdminsCanAddMembers?: true
+  isPrivate?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -137,6 +167,11 @@ export type ConversationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type ConversationGroupByOutputType = {
   id: string
+  type: $Enums.ConversationType
+  name: string | null
+  avatar: string | null
+  onlyAdminsCanAddMembers: boolean
+  isPrivate: boolean
   createdAt: Date
   updatedAt: Date
   _count: ConversationCountAggregateOutputType | null
@@ -164,6 +199,11 @@ export type ConversationWhereInput = {
   OR?: Prisma.ConversationWhereInput[]
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   id?: Prisma.StringFilter<"Conversation"> | string
+  type?: Prisma.EnumConversationTypeFilter<"Conversation"> | $Enums.ConversationType
+  name?: Prisma.StringNullableFilter<"Conversation"> | string | null
+  avatar?: Prisma.StringNullableFilter<"Conversation"> | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFilter<"Conversation"> | boolean
+  isPrivate?: Prisma.BoolFilter<"Conversation"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   participants?: Prisma.ConversationParticipantListRelationFilter
@@ -172,6 +212,11 @@ export type ConversationWhereInput = {
 
 export type ConversationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatar?: Prisma.SortOrderInput | Prisma.SortOrder
+  onlyAdminsCanAddMembers?: Prisma.SortOrder
+  isPrivate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   participants?: Prisma.ConversationParticipantOrderByRelationAggregateInput
@@ -183,6 +228,11 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   OR?: Prisma.ConversationWhereInput[]
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
+  type?: Prisma.EnumConversationTypeFilter<"Conversation"> | $Enums.ConversationType
+  name?: Prisma.StringNullableFilter<"Conversation"> | string | null
+  avatar?: Prisma.StringNullableFilter<"Conversation"> | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFilter<"Conversation"> | boolean
+  isPrivate?: Prisma.BoolFilter<"Conversation"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   participants?: Prisma.ConversationParticipantListRelationFilter
@@ -191,6 +241,11 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
 
 export type ConversationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatar?: Prisma.SortOrderInput | Prisma.SortOrder
+  onlyAdminsCanAddMembers?: Prisma.SortOrder
+  isPrivate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ConversationCountOrderByAggregateInput
@@ -203,12 +258,22 @@ export type ConversationScalarWhereWithAggregatesInput = {
   OR?: Prisma.ConversationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ConversationScalarWhereWithAggregatesInput | Prisma.ConversationScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Conversation"> | string
+  type?: Prisma.EnumConversationTypeWithAggregatesFilter<"Conversation"> | $Enums.ConversationType
+  name?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
+  avatar?: Prisma.StringNullableWithAggregatesFilter<"Conversation"> | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolWithAggregatesFilter<"Conversation"> | boolean
+  isPrivate?: Prisma.BoolWithAggregatesFilter<"Conversation"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Conversation"> | Date | string
 }
 
 export type ConversationCreateInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   participants?: Prisma.ConversationParticipantCreateNestedManyWithoutConversationInput
@@ -217,6 +282,11 @@ export type ConversationCreateInput = {
 
 export type ConversationUncheckedCreateInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   participants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutConversationInput
@@ -225,6 +295,11 @@ export type ConversationUncheckedCreateInput = {
 
 export type ConversationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   participants?: Prisma.ConversationParticipantUpdateManyWithoutConversationNestedInput
@@ -233,6 +308,11 @@ export type ConversationUpdateInput = {
 
 export type ConversationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   participants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutConversationNestedInput
@@ -241,36 +321,66 @@ export type ConversationUncheckedUpdateInput = {
 
 export type ConversationCreateManyInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ConversationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  avatar?: Prisma.SortOrder
+  onlyAdminsCanAddMembers?: Prisma.SortOrder
+  isPrivate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ConversationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  avatar?: Prisma.SortOrder
+  onlyAdminsCanAddMembers?: Prisma.SortOrder
+  isPrivate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ConversationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  type?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  avatar?: Prisma.SortOrder
+  onlyAdminsCanAddMembers?: Prisma.SortOrder
+  isPrivate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -278,6 +388,14 @@ export type ConversationMinOrderByAggregateInput = {
 export type ConversationScalarRelationFilter = {
   is?: Prisma.ConversationWhereInput
   isNot?: Prisma.ConversationWhereInput
+}
+
+export type EnumConversationTypeFieldUpdateOperationsInput = {
+  set?: $Enums.ConversationType
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type ConversationCreateNestedOneWithoutParticipantsInput = {
@@ -310,6 +428,11 @@ export type ConversationUpdateOneRequiredWithoutMessagesNestedInput = {
 
 export type ConversationCreateWithoutParticipantsInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
@@ -317,6 +440,11 @@ export type ConversationCreateWithoutParticipantsInput = {
 
 export type ConversationUncheckedCreateWithoutParticipantsInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
@@ -340,6 +468,11 @@ export type ConversationUpdateToOneWithWhereWithoutParticipantsInput = {
 
 export type ConversationUpdateWithoutParticipantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
@@ -347,6 +480,11 @@ export type ConversationUpdateWithoutParticipantsInput = {
 
 export type ConversationUncheckedUpdateWithoutParticipantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
@@ -354,6 +492,11 @@ export type ConversationUncheckedUpdateWithoutParticipantsInput = {
 
 export type ConversationCreateWithoutMessagesInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   participants?: Prisma.ConversationParticipantCreateNestedManyWithoutConversationInput
@@ -361,6 +504,11 @@ export type ConversationCreateWithoutMessagesInput = {
 
 export type ConversationUncheckedCreateWithoutMessagesInput = {
   id?: string
+  type?: $Enums.ConversationType
+  name?: string | null
+  avatar?: string | null
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   participants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutConversationInput
@@ -384,6 +532,11 @@ export type ConversationUpdateToOneWithWhereWithoutMessagesInput = {
 
 export type ConversationUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   participants?: Prisma.ConversationParticipantUpdateManyWithoutConversationNestedInput
@@ -391,6 +544,11 @@ export type ConversationUpdateWithoutMessagesInput = {
 
 export type ConversationUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumConversationTypeFieldUpdateOperationsInput | $Enums.ConversationType
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onlyAdminsCanAddMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   participants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutConversationNestedInput
@@ -438,6 +596,11 @@ export type ConversationCountOutputTypeCountMessagesArgs<ExtArgs extends runtime
 
 export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  type?: boolean
+  name?: boolean
+  avatar?: boolean
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   participants?: boolean | Prisma.Conversation$participantsArgs<ExtArgs>
@@ -447,23 +610,38 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  type?: boolean
+  name?: boolean
+  avatar?: boolean
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  type?: boolean
+  name?: boolean
+  avatar?: boolean
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
   id?: boolean
+  type?: boolean
+  name?: boolean
+  avatar?: boolean
+  onlyAdminsCanAddMembers?: boolean
+  isPrivate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "name" | "avatar" | "onlyAdminsCanAddMembers" | "isPrivate" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   participants?: boolean | Prisma.Conversation$participantsArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
@@ -480,6 +658,11 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    type: $Enums.ConversationType
+    name: string | null
+    avatar: string | null
+    onlyAdminsCanAddMembers: boolean
+    isPrivate: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["conversation"]>
@@ -908,6 +1091,11 @@ export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends run
  */
 export interface ConversationFieldRefs {
   readonly id: Prisma.FieldRef<"Conversation", 'String'>
+  readonly type: Prisma.FieldRef<"Conversation", 'ConversationType'>
+  readonly name: Prisma.FieldRef<"Conversation", 'String'>
+  readonly avatar: Prisma.FieldRef<"Conversation", 'String'>
+  readonly onlyAdminsCanAddMembers: Prisma.FieldRef<"Conversation", 'Boolean'>
+  readonly isPrivate: Prisma.FieldRef<"Conversation", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Conversation", 'DateTime'>
 }

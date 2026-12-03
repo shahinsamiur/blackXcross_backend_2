@@ -54,6 +54,33 @@ export const InvestigationStatus = {
 export type InvestigationStatus = (typeof InvestigationStatus)[keyof typeof InvestigationStatus]
 
 
+export const ConversationType = {
+  DIRECT: 'DIRECT',
+  GROUP: 'GROUP'
+} as const
+
+export type ConversationType = (typeof ConversationType)[keyof typeof ConversationType]
+
+
+export const ParticipantRole = {
+  MEMBER: 'MEMBER',
+  ADMIN: 'ADMIN'
+} as const
+
+export type ParticipantRole = (typeof ParticipantRole)[keyof typeof ParticipantRole]
+
+
+export const MessageType = {
+  TEXT: 'TEXT',
+  IMAGE: 'IMAGE',
+  DOCUMENT: 'DOCUMENT',
+  VIDEO: 'VIDEO',
+  CASE_LINK: 'CASE_LINK'
+} as const
+
+export type MessageType = (typeof MessageType)[keyof typeof MessageType]
+
+
 export const GroupRole = {
   OWNER: 'OWNER',
   ADMIN: 'ADMIN',

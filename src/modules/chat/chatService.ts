@@ -81,7 +81,26 @@ const assertActiveUsers = async (userIds: string[]) => {
     throw new AppError("One or more users were not found", 404);
   }
 };
-
+const notifyGroupActivity = (
+  userIds: string[],
+  actorId: string,
+  title: string,
+  groupName: string | null,
+  conversationId: string,
+) =>
+  Promise.all(
+    userIds.map((recipientId) =>
+      notificationService.notifyUser({
+        userId: recipientId,
+        actorId,
+        type: NotificationType.GROUP_ACTIVITY,
+        title,
+        message: groupName ?? "Group chat",
+        referenceId: conversationId,
+        referenceType: "CONVERSATION",
+      }),
+    ),
+  );
 const getConversationResponse = async (
   conversationId: string,
   userId: string,
@@ -217,6 +236,13 @@ export const createGroup = async (
     "conversation:updated",
     conversation.id,
   );
+  await notifyGroupActivity(
+    uniqueMemberIds,
+    userId,
+    "added you to a group",
+    conversation.name,
+    conversation.id,
+  );
   return toConversationResponse(conversation);
 };
 
@@ -291,9 +317,16 @@ export const addMembers = async (
     "conversation:updated",
     conversationId,
   );
-  return getConversationResponse(conversationId, userId);
+  const group = await getConversationResponse(conversationId, userId);
+  await notifyGroupActivity(
+    newIds,
+    userId,
+    "added you to a group",
+    group.name,
+    conversationId,
+  );
+  return group;
 };
-
 export const removeMember = async (
   conversationId: string,
   userId: string,
@@ -368,7 +401,17 @@ export const updateMemberRole = async (
   const participantIds =
     await chatRepository.findParticipantIds(conversationId);
   emitConversationEvent(participantIds, "conversation:updated", conversationId);
-  return getConversationResponse(conversationId, userId);
+  const group = await getConversationResponse(conversationId, userId);
+  if (role === ParticipantRole.ADMIN && target.role !== ParticipantRole.ADMIN) {
+    await notifyGroupActivity(
+      [targetId],
+      userId,
+      "made you a group admin",
+      group.name,
+      conversationId,
+    );
+  }
+  return group;
 };
 
 export const deleteGroup = async (conversationId: string, userId: string) => {
@@ -444,11 +487,17 @@ export const markAsRead = async (messageId: string, userId: string) => {
 
   const participant = await assertParticipant(message.conversationId, userId);
   if (participant.conversation.type === ConversationType.GROUP) {
-    await chatRepository.advanceLastRead(
+    const result = await chatRepository.advanceLastRead(
       message.conversationId,
       userId,
       message.createdAt,
     );
+    console.log("[group-read]", {
+      conversationId: message.conversationId,
+      userId,
+      messageCreatedAt: message.createdAt,
+      updatedRows: result.count,
+    });
     return;
   }
   if (message.senderId === userId) {

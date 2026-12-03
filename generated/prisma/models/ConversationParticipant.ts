@@ -28,21 +28,27 @@ export type ConversationParticipantMinAggregateOutputType = {
   id: string | null
   conversationId: string | null
   userId: string | null
+  role: $Enums.ParticipantRole | null
   joinedAt: Date | null
+  lastReadAt: Date | null
 }
 
 export type ConversationParticipantMaxAggregateOutputType = {
   id: string | null
   conversationId: string | null
   userId: string | null
+  role: $Enums.ParticipantRole | null
   joinedAt: Date | null
+  lastReadAt: Date | null
 }
 
 export type ConversationParticipantCountAggregateOutputType = {
   id: number
   conversationId: number
   userId: number
+  role: number
   joinedAt: number
+  lastReadAt: number
   _all: number
 }
 
@@ -51,21 +57,27 @@ export type ConversationParticipantMinAggregateInputType = {
   id?: true
   conversationId?: true
   userId?: true
+  role?: true
   joinedAt?: true
+  lastReadAt?: true
 }
 
 export type ConversationParticipantMaxAggregateInputType = {
   id?: true
   conversationId?: true
   userId?: true
+  role?: true
   joinedAt?: true
+  lastReadAt?: true
 }
 
 export type ConversationParticipantCountAggregateInputType = {
   id?: true
   conversationId?: true
   userId?: true
+  role?: true
   joinedAt?: true
+  lastReadAt?: true
   _all?: true
 }
 
@@ -145,7 +157,9 @@ export type ConversationParticipantGroupByOutputType = {
   id: string
   conversationId: string
   userId: string
+  role: $Enums.ParticipantRole
   joinedAt: Date
+  lastReadAt: Date
   _count: ConversationParticipantCountAggregateOutputType | null
   _min: ConversationParticipantMinAggregateOutputType | null
   _max: ConversationParticipantMaxAggregateOutputType | null
@@ -173,7 +187,9 @@ export type ConversationParticipantWhereInput = {
   id?: Prisma.StringFilter<"ConversationParticipant"> | string
   conversationId?: Prisma.StringFilter<"ConversationParticipant"> | string
   userId?: Prisma.StringFilter<"ConversationParticipant"> | string
+  role?: Prisma.EnumParticipantRoleFilter<"ConversationParticipant"> | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFilter<"ConversationParticipant"> | Date | string
+  lastReadAt?: Prisma.DateTimeFilter<"ConversationParticipant"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -182,7 +198,9 @@ export type ConversationParticipantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  lastReadAt?: Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -195,7 +213,9 @@ export type ConversationParticipantWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ConversationParticipantWhereInput | Prisma.ConversationParticipantWhereInput[]
   conversationId?: Prisma.StringFilter<"ConversationParticipant"> | string
   userId?: Prisma.StringFilter<"ConversationParticipant"> | string
+  role?: Prisma.EnumParticipantRoleFilter<"ConversationParticipant"> | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFilter<"ConversationParticipant"> | Date | string
+  lastReadAt?: Prisma.DateTimeFilter<"ConversationParticipant"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "conversationId_userId">
@@ -204,7 +224,9 @@ export type ConversationParticipantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  lastReadAt?: Prisma.SortOrder
   _count?: Prisma.ConversationParticipantCountOrderByAggregateInput
   _max?: Prisma.ConversationParticipantMaxOrderByAggregateInput
   _min?: Prisma.ConversationParticipantMinOrderByAggregateInput
@@ -217,12 +239,16 @@ export type ConversationParticipantScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ConversationParticipant"> | string
   conversationId?: Prisma.StringWithAggregatesFilter<"ConversationParticipant"> | string
   userId?: Prisma.StringWithAggregatesFilter<"ConversationParticipant"> | string
+  role?: Prisma.EnumParticipantRoleWithAggregatesFilter<"ConversationParticipant"> | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeWithAggregatesFilter<"ConversationParticipant"> | Date | string
+  lastReadAt?: Prisma.DateTimeWithAggregatesFilter<"ConversationParticipant"> | Date | string
 }
 
 export type ConversationParticipantCreateInput = {
   id?: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutParticipantsInput
   user: Prisma.UserCreateNestedOneWithoutConversationParticipantsInput
 }
@@ -231,12 +257,16 @@ export type ConversationParticipantUncheckedCreateInput = {
   id?: string
   conversationId: string
   userId: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
 }
 
 export type ConversationParticipantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutParticipantsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutConversationParticipantsNestedInput
 }
@@ -245,26 +275,34 @@ export type ConversationParticipantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationParticipantCreateManyInput = {
   id?: string
   conversationId: string
   userId: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
 }
 
 export type ConversationParticipantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationParticipantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationParticipantListRelationFilter = {
@@ -286,21 +324,27 @@ export type ConversationParticipantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  lastReadAt?: Prisma.SortOrder
 }
 
 export type ConversationParticipantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  lastReadAt?: Prisma.SortOrder
 }
 
 export type ConversationParticipantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   joinedAt?: Prisma.SortOrder
+  lastReadAt?: Prisma.SortOrder
 }
 
 export type ConversationParticipantCreateNestedManyWithoutConversationInput = {
@@ -343,6 +387,10 @@ export type ConversationParticipantUncheckedUpdateManyWithoutConversationNestedI
   update?: Prisma.ConversationParticipantUpdateWithWhereUniqueWithoutConversationInput | Prisma.ConversationParticipantUpdateWithWhereUniqueWithoutConversationInput[]
   updateMany?: Prisma.ConversationParticipantUpdateManyWithWhereWithoutConversationInput | Prisma.ConversationParticipantUpdateManyWithWhereWithoutConversationInput[]
   deleteMany?: Prisma.ConversationParticipantScalarWhereInput | Prisma.ConversationParticipantScalarWhereInput[]
+}
+
+export type EnumParticipantRoleFieldUpdateOperationsInput = {
+  set?: $Enums.ParticipantRole
 }
 
 export type ConversationParticipantCreateNestedManyWithoutUserInput = {
@@ -389,14 +437,18 @@ export type ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type ConversationParticipantCreateWithoutConversationInput = {
   id?: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutConversationParticipantsInput
 }
 
 export type ConversationParticipantUncheckedCreateWithoutConversationInput = {
   id?: string
   userId: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
 }
 
 export type ConversationParticipantCreateOrConnectWithoutConversationInput = {
@@ -432,19 +484,25 @@ export type ConversationParticipantScalarWhereInput = {
   id?: Prisma.StringFilter<"ConversationParticipant"> | string
   conversationId?: Prisma.StringFilter<"ConversationParticipant"> | string
   userId?: Prisma.StringFilter<"ConversationParticipant"> | string
+  role?: Prisma.EnumParticipantRoleFilter<"ConversationParticipant"> | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFilter<"ConversationParticipant"> | Date | string
+  lastReadAt?: Prisma.DateTimeFilter<"ConversationParticipant"> | Date | string
 }
 
 export type ConversationParticipantCreateWithoutUserInput = {
   id?: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutParticipantsInput
 }
 
 export type ConversationParticipantUncheckedCreateWithoutUserInput = {
   id?: string
   conversationId: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
 }
 
 export type ConversationParticipantCreateOrConnectWithoutUserInput = {
@@ -476,49 +534,65 @@ export type ConversationParticipantUpdateManyWithWhereWithoutUserInput = {
 export type ConversationParticipantCreateManyConversationInput = {
   id?: string
   userId: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
 }
 
 export type ConversationParticipantUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutConversationParticipantsNestedInput
 }
 
 export type ConversationParticipantUncheckedUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationParticipantUncheckedUpdateManyWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationParticipantCreateManyUserInput = {
   id?: string
   conversationId: string
+  role?: $Enums.ParticipantRole
   joinedAt?: Date | string
+  lastReadAt?: Date | string
 }
 
 export type ConversationParticipantUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutParticipantsNestedInput
 }
 
 export type ConversationParticipantUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ConversationParticipantUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumParticipantRoleFieldUpdateOperationsInput | $Enums.ParticipantRole
   joinedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReadAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -527,7 +601,9 @@ export type ConversationParticipantSelect<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   conversationId?: boolean
   userId?: boolean
+  role?: boolean
   joinedAt?: boolean
+  lastReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversationParticipant"]>
@@ -536,7 +612,9 @@ export type ConversationParticipantSelectCreateManyAndReturn<ExtArgs extends run
   id?: boolean
   conversationId?: boolean
   userId?: boolean
+  role?: boolean
   joinedAt?: boolean
+  lastReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversationParticipant"]>
@@ -545,7 +623,9 @@ export type ConversationParticipantSelectUpdateManyAndReturn<ExtArgs extends run
   id?: boolean
   conversationId?: boolean
   userId?: boolean
+  role?: boolean
   joinedAt?: boolean
+  lastReadAt?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversationParticipant"]>
@@ -554,10 +634,12 @@ export type ConversationParticipantSelectScalar = {
   id?: boolean
   conversationId?: boolean
   userId?: boolean
+  role?: boolean
   joinedAt?: boolean
+  lastReadAt?: boolean
 }
 
-export type ConversationParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "userId" | "joinedAt", ExtArgs["result"]["conversationParticipant"]>
+export type ConversationParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "userId" | "role" | "joinedAt" | "lastReadAt", ExtArgs["result"]["conversationParticipant"]>
 export type ConversationParticipantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -581,7 +663,9 @@ export type $ConversationParticipantPayload<ExtArgs extends runtime.Types.Extens
     id: string
     conversationId: string
     userId: string
+    role: $Enums.ParticipantRole
     joinedAt: Date
+    lastReadAt: Date
   }, ExtArgs["result"]["conversationParticipant"]>
   composites: {}
 }
@@ -1010,7 +1094,9 @@ export interface ConversationParticipantFieldRefs {
   readonly id: Prisma.FieldRef<"ConversationParticipant", 'String'>
   readonly conversationId: Prisma.FieldRef<"ConversationParticipant", 'String'>
   readonly userId: Prisma.FieldRef<"ConversationParticipant", 'String'>
+  readonly role: Prisma.FieldRef<"ConversationParticipant", 'ParticipantRole'>
   readonly joinedAt: Prisma.FieldRef<"ConversationParticipant", 'DateTime'>
+  readonly lastReadAt: Prisma.FieldRef<"ConversationParticipant", 'DateTime'>
 }
     
 

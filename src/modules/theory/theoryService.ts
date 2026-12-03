@@ -121,25 +121,6 @@ export const deleteTheory = async (id: string, requesterId: string, requesterRol
   await theoryRepository.deleteTheory(id);
 };
 
-export const upvoteTheory = async (id: string, userId: string) => {
-  const theory = await theoryRepository.findTheoryById(id);
-  if (!theory) {
-    throw new AppError("Theory not found", 404);
-  }
-
-  const removed = await theoryRepository.removeUpvote(userId, id);
-  if (removed.count > 0) {
-    return { upvoted: false };
-  }
-
-  try {
-    await theoryRepository.upvoteTheory(userId, id);
-  } catch (error: any) {
-    if (error.code !== "P2002") throw error;
-  }
-  return { upvoted: true };
-};
-
 export const removeUpvote = async (id: string, userId: string) => {
   const theory = await theoryRepository.findTheoryById(id);
   if (!theory) {
