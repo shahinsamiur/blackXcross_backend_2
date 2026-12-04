@@ -1,3 +1,8 @@
+import type {
+  ConversationType,
+  ParticipantRole,
+} from "../../../generated/prisma/client.js";
+
 export interface MessageResponse {
   id: string;
   conversationId: string;
@@ -24,4 +29,17 @@ export interface CommunityGroupResponse {
   isPrivate: boolean;
   memberCount: number;
   isMember: boolean;
+}
+
+export interface ConversationResponse {
+  id: string;
+  type: ConversationType;
+  name: string | null;
+  avatarUrl: string | null;
+  onlyAdminsCanAddMembers: boolean;
+  isPrivate: boolean;
+  participants: ConversationParticipantResponse[];
+  lastMessage: MessageResponse | null;
+  unreadCount: number;
+  updatedAt: Date;
 }

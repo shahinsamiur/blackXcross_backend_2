@@ -24,7 +24,11 @@ export const notifyUser = async (data: CreateNotificationInput): Promise<void> =
     const notification = await notificationRepository.createNotification(data);
     emitToUser(data.userId, "notification:new", notification);
   } catch (error) {
-    logger.error("Failed to create notification", error);
+    logger.error(
+  `Failed to create notification: ${
+    error instanceof Error ? error.message : String(error)
+  }`,
+);
   }
 };
 

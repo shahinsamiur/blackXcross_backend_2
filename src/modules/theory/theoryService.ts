@@ -1,16 +1,29 @@
 import AppError from "../../shared/utils/AppError.js";
-import { Role, PublishState, Prisma, NotificationType } from "../../../generated/prisma/client.js";
+import {
+  Role,
+  PublishState,
+  Prisma,
+  NotificationType,
+} from "../../../generated/prisma/client.js";
 import * as notificationService from "../notification/notificationService.js";
 import * as caseRepository from "../case/caseRepository.js";
 import { AdminTheoryQuery } from "./theoryTypes.js";
-
-const assertOwner = (theory: { userId: string }, requesterId: string, requesterRole: Role) => {
+import * as theoryRepository from "./theoryRepository.js";
+const assertOwner = (
+  theory: { userId: string },
+  requesterId: string,
+  requesterRole: Role,
+) => {
   if (theory.userId !== requesterId && requesterRole !== Role.ADMIN) {
     throw new AppError("You do not have permission to modify this theory", 403);
   }
 };
 
-export const createTheory = async (caseId: string, userId: string, data: { title: string; content?: string }) => {
+export const createTheory = async (
+  caseId: string,
+  userId: string,
+  data: { title: string; content?: string },
+) => {
   const caseRecord = await caseRepository.findCaseById(caseId);
   if (!caseRecord) {
     throw new AppError("Case not found", 404);
@@ -19,38 +32,61 @@ export const createTheory = async (caseId: string, userId: string, data: { title
   return theoryRepository.createTheory({ ...data, userId, caseId });
 };
 
-export const getTheoriesByCaseId = async (caseId: string, requesterId?: string, requesterRole?: Role) => {
+export const getTheoriesByCaseId = async (
+  caseId: string,
+  requesterId?: string,
+  requesterRole?: Role,
+) => {
   const caseRecord = await caseRepository.findCaseById(caseId);
   if (!caseRecord) {
     throw new AppError("Case not found", 404);
   }
 
-  if (caseRecord.publishState === PublishState.DRAFT && caseRecord.userId !== requesterId && requesterRole !== Role.ADMIN) {
+  if (
+    caseRecord.publishState === PublishState.DRAFT &&
+    caseRecord.userId !== requesterId &&
+    requesterRole !== Role.ADMIN
+  ) {
     throw new AppError("Case not found", 404);
   }
 
-  const theories = await theoryRepository.findTheoriesByCaseId(caseId, requesterId);
+  const theories = await theoryRepository.findTheoriesByCaseId(
+    caseId,
+    requesterId,
+  );
   return theories.map(({ upvotes, ...theory }) => ({
     ...theory,
     upvotedByMe: upvotes.length > 0,
   }));
 };
 
-export const getTheoryById = async (id: string, requesterId?: string, requesterRole?: Role) => {
+export const getTheoryById = async (
+  id: string,
+  requesterId?: string,
+  requesterRole?: Role,
+) => {
   const theory = await theoryRepository.findTheoryById(id);
   if (!theory) {
     throw new AppError("Theory not found", 404);
   }
 
   const caseRecord = await caseRepository.findCaseById(theory.caseId);
-  if (caseRecord && caseRecord.publishState === PublishState.DRAFT && caseRecord.userId !== requesterId && requesterRole !== Role.ADMIN) {
+  if (
+    caseRecord &&
+    caseRecord.publishState === PublishState.DRAFT &&
+    caseRecord.userId !== requesterId &&
+    requesterRole !== Role.ADMIN
+  ) {
     throw new AppError("Theory not found", 404);
   }
 
   return theory;
 };
 
-export const getAllTheories = async (requesterRole: Role | undefined, query: AdminTheoryQuery) => {
+export const getAllTheories = async (
+  requesterRole: Role | undefined,
+  query: AdminTheoryQuery,
+) => {
   if (requesterRole !== Role.ADMIN) {
     throw new AppError("Forbidden: Admin access required", 403);
   }
@@ -77,41 +113,56 @@ export const getAllTheories = async (requesterRole: Role | undefined, query: Adm
   };
 };
 
-export const upvoteTheory = async (id: string, userId: string) => {
+export const updateTheory = async (
+  id: string,
+  requesterId: string,
+  requesterRole: Role,
+  data: { title?: string; content?: string },
+) => {
   const theory = await theoryRepository.findTheoryById(id);
+
   if (!theory) {
     throw new AppError("Theory not found", 404);
   }
 
-  const removed = await theoryRepository.removeUpvote(userId, id);
-  if (removed.count > 0) {
-    return { upvoted: false };
+  assertOwner(theory, requesterId, requesterRole);
+
+  if (data.title === undefined && data.content === undefined) {
+    throw new AppError("Nothing to update", 400);
   }
 
-  let created = true;
-  try {
-    await theoryRepository.upvoteTheory(userId, id);
-  } catch (error: any) {
-    if (error.code !== "P2002") throw error;
-    created = false;
-  }
-
-  if (created) {
-    await notificationService.notifyUser({
-      userId: theory.userId,
-      actorId: userId,
-      type: NotificationType.UPVOTE,
-      title: "upvoted your theory",
-      message: theory.title,
-      referenceId: theory.caseId,
-      referenceType: "CASE",
-    });
-  }
-
-  return { upvoted: true };
+  return theoryRepository.updateTheory(id, data);
 };
+export const upvoteTheory = async (theoryId: string, userId: string) => {
+  const theory = await theoryRepository.findTheoryById(theoryId);
 
-export const deleteTheory = async (id: string, requesterId: string, requesterRole: Role) => {
+  if (!theory) {
+    throw new AppError("Theory not found", 404);
+  }
+
+  const existingUpvote = await theoryRepository.findUpvote(userId, theoryId);
+
+  if (existingUpvote) {
+    await theoryRepository.removeUpvote(userId, theoryId);
+
+    return {
+      theoryId,
+      upvoted: false,
+    };
+  }
+
+  await theoryRepository.upvoteTheory(userId, theoryId);
+
+  return {
+    theoryId,
+    upvoted: true,
+  };
+};
+export const deleteTheory = async (
+  id: string,
+  requesterId: string,
+  requesterRole: Role,
+) => {
   const theory = await theoryRepository.findTheoryById(id);
   if (!theory) {
     throw new AppError("Theory not found", 404);

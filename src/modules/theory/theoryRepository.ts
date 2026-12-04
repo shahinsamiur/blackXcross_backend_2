@@ -6,7 +6,12 @@ const theoryWithRelations = {
   _count: { select: { upvotes: true, comments: true } },
 };
 
-export const createTheory = (data: { title: string; content?: string; userId: string; caseId: string }) =>
+export const createTheory = (data: {
+  title: string;
+  content?: string;
+  userId: string;
+  caseId: string;
+}) =>
   prisma.theory.create({
     data,
     include: theoryWithRelations,
@@ -28,7 +33,11 @@ export const findTheoriesByCaseId = (caseId: string, userId?: string) =>
     orderBy: { createdAt: "desc" as const },
   });
 
-export const findAllTheories = (where: Prisma.TheoryWhereInput, skip: number, take: number) =>
+export const findAllTheories = (
+  where: Prisma.TheoryWhereInput,
+  skip: number,
+  take: number,
+) =>
   prisma.theory.findMany({
     where,
     include: {
@@ -43,7 +52,10 @@ export const findAllTheories = (where: Prisma.TheoryWhereInput, skip: number, ta
 export const countAllTheories = (where: Prisma.TheoryWhereInput) =>
   prisma.theory.count({ where });
 
-export const updateTheory = (id: string, data: { title?: string; content?: string }) =>
+export const updateTheory = (
+  id: string,
+  data: { title?: string; content?: string },
+) =>
   prisma.theory.update({
     where: { id },
     data,
@@ -61,4 +73,11 @@ export const upvoteTheory = (userId: string, theoryId: string) =>
 export const removeUpvote = (userId: string, theoryId: string) =>
   prisma.theoryUpvote.deleteMany({
     where: { userId, theoryId },
+  });
+
+export const findUpvote = (userId: string, theoryId: string) =>
+  prisma.theoryUpvote.findUnique({
+    where: {
+      userId_theoryId: { userId, theoryId },
+    },
   });
