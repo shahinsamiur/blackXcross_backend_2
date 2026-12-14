@@ -32,6 +32,7 @@ export type TheoryMinAggregateOutputType = {
   caseId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  visibility: $Enums.ContentVisibility | null
 }
 
 export type TheoryMaxAggregateOutputType = {
@@ -42,6 +43,7 @@ export type TheoryMaxAggregateOutputType = {
   caseId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  visibility: $Enums.ContentVisibility | null
 }
 
 export type TheoryCountAggregateOutputType = {
@@ -52,6 +54,7 @@ export type TheoryCountAggregateOutputType = {
   caseId: number
   createdAt: number
   updatedAt: number
+  visibility: number
   _all: number
 }
 
@@ -64,6 +67,7 @@ export type TheoryMinAggregateInputType = {
   caseId?: true
   createdAt?: true
   updatedAt?: true
+  visibility?: true
 }
 
 export type TheoryMaxAggregateInputType = {
@@ -74,6 +78,7 @@ export type TheoryMaxAggregateInputType = {
   caseId?: true
   createdAt?: true
   updatedAt?: true
+  visibility?: true
 }
 
 export type TheoryCountAggregateInputType = {
@@ -84,6 +89,7 @@ export type TheoryCountAggregateInputType = {
   caseId?: true
   createdAt?: true
   updatedAt?: true
+  visibility?: true
   _all?: true
 }
 
@@ -167,6 +173,7 @@ export type TheoryGroupByOutputType = {
   caseId: string
   createdAt: Date
   updatedAt: Date
+  visibility: $Enums.ContentVisibility
   _count: TheoryCountAggregateOutputType | null
   _min: TheoryMinAggregateOutputType | null
   _max: TheoryMaxAggregateOutputType | null
@@ -198,6 +205,7 @@ export type TheoryWhereInput = {
   caseId?: Prisma.StringFilter<"Theory"> | string
   createdAt?: Prisma.DateTimeFilter<"Theory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Theory"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityFilter<"Theory"> | $Enums.ContentVisibility
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   case?: Prisma.XOR<Prisma.CaseScalarRelationFilter, Prisma.CaseWhereInput>
   upvotes?: Prisma.TheoryUpvoteListRelationFilter
@@ -212,6 +220,7 @@ export type TheoryOrderByWithRelationInput = {
   caseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   case?: Prisma.CaseOrderByWithRelationInput
   upvotes?: Prisma.TheoryUpvoteOrderByRelationAggregateInput
@@ -229,6 +238,7 @@ export type TheoryWhereUniqueInput = Prisma.AtLeast<{
   caseId?: Prisma.StringFilter<"Theory"> | string
   createdAt?: Prisma.DateTimeFilter<"Theory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Theory"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityFilter<"Theory"> | $Enums.ContentVisibility
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   case?: Prisma.XOR<Prisma.CaseScalarRelationFilter, Prisma.CaseWhereInput>
   upvotes?: Prisma.TheoryUpvoteListRelationFilter
@@ -243,6 +253,7 @@ export type TheoryOrderByWithAggregationInput = {
   caseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   _count?: Prisma.TheoryCountOrderByAggregateInput
   _max?: Prisma.TheoryMaxOrderByAggregateInput
   _min?: Prisma.TheoryMinOrderByAggregateInput
@@ -259,6 +270,7 @@ export type TheoryScalarWhereWithAggregatesInput = {
   caseId?: Prisma.StringWithAggregatesFilter<"Theory"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Theory"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Theory"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityWithAggregatesFilter<"Theory"> | $Enums.ContentVisibility
 }
 
 export type TheoryCreateInput = {
@@ -267,6 +279,7 @@ export type TheoryCreateInput = {
   content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutTheoriesInput
   case: Prisma.CaseCreateNestedOneWithoutTheoriesInput
   upvotes?: Prisma.TheoryUpvoteCreateNestedManyWithoutTheoryInput
@@ -281,6 +294,7 @@ export type TheoryUncheckedCreateInput = {
   caseId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedCreateNestedManyWithoutTheoryInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTheoryInput
 }
@@ -291,6 +305,7 @@ export type TheoryUpdateInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutTheoriesNestedInput
   case?: Prisma.CaseUpdateOneRequiredWithoutTheoriesNestedInput
   upvotes?: Prisma.TheoryUpvoteUpdateManyWithoutTheoryNestedInput
@@ -305,6 +320,7 @@ export type TheoryUncheckedUpdateInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedUpdateManyWithoutTheoryNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTheoryNestedInput
 }
@@ -317,6 +333,7 @@ export type TheoryCreateManyInput = {
   caseId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type TheoryUpdateManyMutationInput = {
@@ -325,6 +342,7 @@ export type TheoryUpdateManyMutationInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type TheoryUncheckedUpdateManyInput = {
@@ -335,6 +353,7 @@ export type TheoryUncheckedUpdateManyInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type TheoryListRelationFilter = {
@@ -360,6 +379,7 @@ export type TheoryCountOrderByAggregateInput = {
   caseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
 }
 
 export type TheoryMaxOrderByAggregateInput = {
@@ -370,6 +390,7 @@ export type TheoryMaxOrderByAggregateInput = {
   caseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
 }
 
 export type TheoryMinOrderByAggregateInput = {
@@ -380,6 +401,7 @@ export type TheoryMinOrderByAggregateInput = {
   caseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
 }
 
 export type TheoryCreateNestedManyWithoutCaseInput = {
@@ -500,6 +522,7 @@ export type TheoryCreateWithoutCaseInput = {
   content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutTheoriesInput
   upvotes?: Prisma.TheoryUpvoteCreateNestedManyWithoutTheoryInput
   comments?: Prisma.CommentCreateNestedManyWithoutTheoryInput
@@ -512,6 +535,7 @@ export type TheoryUncheckedCreateWithoutCaseInput = {
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedCreateNestedManyWithoutTheoryInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTheoryInput
 }
@@ -553,6 +577,7 @@ export type TheoryScalarWhereInput = {
   caseId?: Prisma.StringFilter<"Theory"> | string
   createdAt?: Prisma.DateTimeFilter<"Theory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Theory"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityFilter<"Theory"> | $Enums.ContentVisibility
 }
 
 export type TheoryCreateWithoutCommentsInput = {
@@ -561,6 +586,7 @@ export type TheoryCreateWithoutCommentsInput = {
   content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutTheoriesInput
   case: Prisma.CaseCreateNestedOneWithoutTheoriesInput
   upvotes?: Prisma.TheoryUpvoteCreateNestedManyWithoutTheoryInput
@@ -574,6 +600,7 @@ export type TheoryUncheckedCreateWithoutCommentsInput = {
   caseId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedCreateNestedManyWithoutTheoryInput
 }
 
@@ -599,6 +626,7 @@ export type TheoryUpdateWithoutCommentsInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutTheoriesNestedInput
   case?: Prisma.CaseUpdateOneRequiredWithoutTheoriesNestedInput
   upvotes?: Prisma.TheoryUpvoteUpdateManyWithoutTheoryNestedInput
@@ -612,6 +640,7 @@ export type TheoryUncheckedUpdateWithoutCommentsInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedUpdateManyWithoutTheoryNestedInput
 }
 
@@ -621,6 +650,7 @@ export type TheoryCreateWithoutUpvotesInput = {
   content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutTheoriesInput
   case: Prisma.CaseCreateNestedOneWithoutTheoriesInput
   comments?: Prisma.CommentCreateNestedManyWithoutTheoryInput
@@ -634,6 +664,7 @@ export type TheoryUncheckedCreateWithoutUpvotesInput = {
   caseId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTheoryInput
 }
 
@@ -659,6 +690,7 @@ export type TheoryUpdateWithoutUpvotesInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutTheoriesNestedInput
   case?: Prisma.CaseUpdateOneRequiredWithoutTheoriesNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTheoryNestedInput
@@ -672,6 +704,7 @@ export type TheoryUncheckedUpdateWithoutUpvotesInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTheoryNestedInput
 }
 
@@ -681,6 +714,7 @@ export type TheoryCreateWithoutUserInput = {
   content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   case: Prisma.CaseCreateNestedOneWithoutTheoriesInput
   upvotes?: Prisma.TheoryUpvoteCreateNestedManyWithoutTheoryInput
   comments?: Prisma.CommentCreateNestedManyWithoutTheoryInput
@@ -693,6 +727,7 @@ export type TheoryUncheckedCreateWithoutUserInput = {
   caseId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedCreateNestedManyWithoutTheoryInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTheoryInput
 }
@@ -730,6 +765,7 @@ export type TheoryCreateManyCaseInput = {
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type TheoryUpdateWithoutCaseInput = {
@@ -738,6 +774,7 @@ export type TheoryUpdateWithoutCaseInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutTheoriesNestedInput
   upvotes?: Prisma.TheoryUpvoteUpdateManyWithoutTheoryNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTheoryNestedInput
@@ -750,6 +787,7 @@ export type TheoryUncheckedUpdateWithoutCaseInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedUpdateManyWithoutTheoryNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTheoryNestedInput
 }
@@ -761,6 +799,7 @@ export type TheoryUncheckedUpdateManyWithoutCaseInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type TheoryCreateManyUserInput = {
@@ -770,6 +809,7 @@ export type TheoryCreateManyUserInput = {
   caseId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type TheoryUpdateWithoutUserInput = {
@@ -778,6 +818,7 @@ export type TheoryUpdateWithoutUserInput = {
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   case?: Prisma.CaseUpdateOneRequiredWithoutTheoriesNestedInput
   upvotes?: Prisma.TheoryUpvoteUpdateManyWithoutTheoryNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTheoryNestedInput
@@ -790,6 +831,7 @@ export type TheoryUncheckedUpdateWithoutUserInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   upvotes?: Prisma.TheoryUpvoteUncheckedUpdateManyWithoutTheoryNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTheoryNestedInput
 }
@@ -801,6 +843,7 @@ export type TheoryUncheckedUpdateManyWithoutUserInput = {
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 
@@ -851,6 +894,7 @@ export type TheorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   caseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
   upvotes?: boolean | Prisma.Theory$upvotesArgs<ExtArgs>
@@ -866,6 +910,7 @@ export type TheorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   caseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["theory"]>
@@ -878,6 +923,7 @@ export type TheorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   caseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["theory"]>
@@ -890,9 +936,10 @@ export type TheorySelectScalar = {
   caseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
 }
 
-export type TheoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "content" | "userId" | "caseId" | "createdAt" | "updatedAt", ExtArgs["result"]["theory"]>
+export type TheoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "content" | "userId" | "caseId" | "createdAt" | "updatedAt" | "visibility", ExtArgs["result"]["theory"]>
 export type TheoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   case?: boolean | Prisma.CaseDefaultArgs<ExtArgs>
@@ -925,6 +972,7 @@ export type $TheoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     caseId: string
     createdAt: Date
     updatedAt: Date
+    visibility: $Enums.ContentVisibility
   }, ExtArgs["result"]["theory"]>
   composites: {}
 }
@@ -1359,6 +1407,7 @@ export interface TheoryFieldRefs {
   readonly caseId: Prisma.FieldRef<"Theory", 'String'>
   readonly createdAt: Prisma.FieldRef<"Theory", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Theory", 'DateTime'>
+  readonly visibility: Prisma.FieldRef<"Theory", 'ContentVisibility'>
 }
     
 

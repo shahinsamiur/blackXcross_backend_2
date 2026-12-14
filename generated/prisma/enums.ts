@@ -90,6 +90,14 @@ export const GroupRole = {
 export type GroupRole = (typeof GroupRole)[keyof typeof GroupRole]
 
 
+export const ContentVisibility = {
+  VISIBLE: 'VISIBLE',
+  HIDDEN: 'HIDDEN'
+} as const
+
+export type ContentVisibility = (typeof ContentVisibility)[keyof typeof ContentVisibility]
+
+
 export const ModerationTargetType = {
   CASE: 'CASE',
   THEORY: 'THEORY',
@@ -114,7 +122,10 @@ export const NotificationType = {
   REPLY: 'REPLY',
   UPVOTE: 'UPVOTE',
   MESSAGE: 'MESSAGE',
-  GROUP_ACTIVITY: 'GROUP_ACTIVITY'
+  GROUP_ACTIVITY: 'GROUP_ACTIVITY',
+  CASE_SUBMITTED: 'CASE_SUBMITTED',
+  CASE_APPROVED: 'CASE_APPROVED',
+  CASE_REJECTED: 'CASE_REJECTED'
 } as const
 
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

@@ -294,6 +294,23 @@ export type EnumMessageTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumMessageTypeFilter<$PrismaModel>
 }
 
+export type EnumContentVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContentVisibility | Prisma.EnumContentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContentVisibilityFilter<$PrismaModel> | $Enums.ContentVisibility
+}
+
+export type EnumContentVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContentVisibility | Prisma.EnumContentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContentVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.ContentVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContentVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContentVisibilityFilter<$PrismaModel>
+}
+
 export type EnumGroupRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.GroupRole | Prisma.EnumGroupRoleFieldRefInput<$PrismaModel>
   in?: $Enums.GroupRole[] | Prisma.ListEnumGroupRoleFieldRefInput<$PrismaModel>
@@ -721,6 +738,23 @@ export type NestedEnumMessageTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMessageTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMessageTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumContentVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContentVisibility | Prisma.EnumContentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContentVisibilityFilter<$PrismaModel> | $Enums.ContentVisibility
+}
+
+export type NestedEnumContentVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContentVisibility | Prisma.EnumContentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContentVisibility[] | Prisma.ListEnumContentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContentVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.ContentVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContentVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContentVisibilityFilter<$PrismaModel>
 }
 
 export type NestedEnumGroupRoleFilter<$PrismaModel = never> = {

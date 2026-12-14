@@ -32,6 +32,7 @@ export type CommentMinAggregateOutputType = {
   parentId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  visibility: $Enums.ContentVisibility | null
 }
 
 export type CommentMaxAggregateOutputType = {
@@ -42,6 +43,7 @@ export type CommentMaxAggregateOutputType = {
   parentId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  visibility: $Enums.ContentVisibility | null
 }
 
 export type CommentCountAggregateOutputType = {
@@ -52,6 +54,7 @@ export type CommentCountAggregateOutputType = {
   parentId: number
   createdAt: number
   updatedAt: number
+  visibility: number
   _all: number
 }
 
@@ -64,6 +67,7 @@ export type CommentMinAggregateInputType = {
   parentId?: true
   createdAt?: true
   updatedAt?: true
+  visibility?: true
 }
 
 export type CommentMaxAggregateInputType = {
@@ -74,6 +78,7 @@ export type CommentMaxAggregateInputType = {
   parentId?: true
   createdAt?: true
   updatedAt?: true
+  visibility?: true
 }
 
 export type CommentCountAggregateInputType = {
@@ -84,6 +89,7 @@ export type CommentCountAggregateInputType = {
   parentId?: true
   createdAt?: true
   updatedAt?: true
+  visibility?: true
   _all?: true
 }
 
@@ -167,6 +173,7 @@ export type CommentGroupByOutputType = {
   parentId: string | null
   createdAt: Date
   updatedAt: Date
+  visibility: $Enums.ContentVisibility
   _count: CommentCountAggregateOutputType | null
   _min: CommentMinAggregateOutputType | null
   _max: CommentMaxAggregateOutputType | null
@@ -198,6 +205,7 @@ export type CommentWhereInput = {
   parentId?: Prisma.StringNullableFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityFilter<"Comment"> | $Enums.ContentVisibility
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   theory?: Prisma.XOR<Prisma.TheoryScalarRelationFilter, Prisma.TheoryWhereInput>
   parent?: Prisma.XOR<Prisma.CommentNullableScalarRelationFilter, Prisma.CommentWhereInput> | null
@@ -213,6 +221,7 @@ export type CommentOrderByWithRelationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   theory?: Prisma.TheoryOrderByWithRelationInput
   parent?: Prisma.CommentOrderByWithRelationInput
@@ -231,6 +240,7 @@ export type CommentWhereUniqueInput = Prisma.AtLeast<{
   parentId?: Prisma.StringNullableFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityFilter<"Comment"> | $Enums.ContentVisibility
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   theory?: Prisma.XOR<Prisma.TheoryScalarRelationFilter, Prisma.TheoryWhereInput>
   parent?: Prisma.XOR<Prisma.CommentNullableScalarRelationFilter, Prisma.CommentWhereInput> | null
@@ -246,6 +256,7 @@ export type CommentOrderByWithAggregationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
   _count?: Prisma.CommentCountOrderByAggregateInput
   _max?: Prisma.CommentMaxOrderByAggregateInput
   _min?: Prisma.CommentMinOrderByAggregateInput
@@ -262,6 +273,7 @@ export type CommentScalarWhereWithAggregatesInput = {
   parentId?: Prisma.StringNullableWithAggregatesFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Comment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Comment"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityWithAggregatesFilter<"Comment"> | $Enums.ContentVisibility
 }
 
 export type CommentCreateInput = {
@@ -269,6 +281,7 @@ export type CommentCreateInput = {
   content: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutCommentsInput
   theory: Prisma.TheoryCreateNestedOneWithoutCommentsInput
   parent?: Prisma.CommentCreateNestedOneWithoutRepliesInput
@@ -284,6 +297,7 @@ export type CommentUncheckedCreateInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedCreateNestedManyWithoutParentInput
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
 }
@@ -293,6 +307,7 @@ export type CommentUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   theory?: Prisma.TheoryUpdateOneRequiredWithoutCommentsNestedInput
   parent?: Prisma.CommentUpdateOneWithoutRepliesNestedInput
@@ -308,6 +323,7 @@ export type CommentUncheckedUpdateInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedUpdateManyWithoutParentNestedInput
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
 }
@@ -320,6 +336,7 @@ export type CommentCreateManyInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type CommentUpdateManyMutationInput = {
@@ -327,6 +344,7 @@ export type CommentUpdateManyMutationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type CommentUncheckedUpdateManyInput = {
@@ -337,6 +355,7 @@ export type CommentUncheckedUpdateManyInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type CommentNullableScalarRelationFilter = {
@@ -362,6 +381,7 @@ export type CommentCountOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
 }
 
 export type CommentMaxOrderByAggregateInput = {
@@ -372,6 +392,7 @@ export type CommentMaxOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
 }
 
 export type CommentMinOrderByAggregateInput = {
@@ -382,6 +403,7 @@ export type CommentMinOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  visibility?: Prisma.SortOrder
 }
 
 export type CommentScalarRelationFilter = {
@@ -407,6 +429,10 @@ export type CommentUncheckedCreateNestedManyWithoutParentInput = {
   connectOrCreate?: Prisma.CommentCreateOrConnectWithoutParentInput | Prisma.CommentCreateOrConnectWithoutParentInput[]
   createMany?: Prisma.CommentCreateManyParentInputEnvelope
   connect?: Prisma.CommentWhereUniqueInput | Prisma.CommentWhereUniqueInput[]
+}
+
+export type EnumContentVisibilityFieldUpdateOperationsInput = {
+  set?: $Enums.ContentVisibility
 }
 
 export type CommentUpdateOneWithoutRepliesNestedInput = {
@@ -550,6 +576,7 @@ export type CommentCreateWithoutRepliesInput = {
   content: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutCommentsInput
   theory: Prisma.TheoryCreateNestedOneWithoutCommentsInput
   parent?: Prisma.CommentCreateNestedOneWithoutRepliesInput
@@ -564,6 +591,7 @@ export type CommentUncheckedCreateWithoutRepliesInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
 }
 
@@ -577,6 +605,7 @@ export type CommentCreateWithoutParentInput = {
   content: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutCommentsInput
   theory: Prisma.TheoryCreateNestedOneWithoutCommentsInput
   replies?: Prisma.CommentCreateNestedManyWithoutParentInput
@@ -590,6 +619,7 @@ export type CommentUncheckedCreateWithoutParentInput = {
   theoryId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedCreateNestedManyWithoutParentInput
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
 }
@@ -620,6 +650,7 @@ export type CommentUpdateWithoutRepliesInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   theory?: Prisma.TheoryUpdateOneRequiredWithoutCommentsNestedInput
   parent?: Prisma.CommentUpdateOneWithoutRepliesNestedInput
@@ -634,6 +665,7 @@ export type CommentUncheckedUpdateWithoutRepliesInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
 }
 
@@ -664,6 +696,7 @@ export type CommentScalarWhereInput = {
   parentId?: Prisma.StringNullableFilter<"Comment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Comment"> | Date | string
+  visibility?: Prisma.EnumContentVisibilityFilter<"Comment"> | $Enums.ContentVisibility
 }
 
 export type CommentCreateWithoutLikesInput = {
@@ -671,6 +704,7 @@ export type CommentCreateWithoutLikesInput = {
   content: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutCommentsInput
   theory: Prisma.TheoryCreateNestedOneWithoutCommentsInput
   parent?: Prisma.CommentCreateNestedOneWithoutRepliesInput
@@ -685,6 +719,7 @@ export type CommentUncheckedCreateWithoutLikesInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedCreateNestedManyWithoutParentInput
 }
 
@@ -709,6 +744,7 @@ export type CommentUpdateWithoutLikesInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   theory?: Prisma.TheoryUpdateOneRequiredWithoutCommentsNestedInput
   parent?: Prisma.CommentUpdateOneWithoutRepliesNestedInput
@@ -723,6 +759,7 @@ export type CommentUncheckedUpdateWithoutLikesInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedUpdateManyWithoutParentNestedInput
 }
 
@@ -731,6 +768,7 @@ export type CommentCreateWithoutTheoryInput = {
   content: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   user: Prisma.UserCreateNestedOneWithoutCommentsInput
   parent?: Prisma.CommentCreateNestedOneWithoutRepliesInput
   replies?: Prisma.CommentCreateNestedManyWithoutParentInput
@@ -744,6 +782,7 @@ export type CommentUncheckedCreateWithoutTheoryInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedCreateNestedManyWithoutParentInput
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
 }
@@ -779,6 +818,7 @@ export type CommentCreateWithoutUserInput = {
   content: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   theory: Prisma.TheoryCreateNestedOneWithoutCommentsInput
   parent?: Prisma.CommentCreateNestedOneWithoutRepliesInput
   replies?: Prisma.CommentCreateNestedManyWithoutParentInput
@@ -792,6 +832,7 @@ export type CommentUncheckedCreateWithoutUserInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedCreateNestedManyWithoutParentInput
   likes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutCommentInput
 }
@@ -829,6 +870,7 @@ export type CommentCreateManyParentInput = {
   theoryId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type CommentUpdateWithoutParentInput = {
@@ -836,6 +878,7 @@ export type CommentUpdateWithoutParentInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   theory?: Prisma.TheoryUpdateOneRequiredWithoutCommentsNestedInput
   replies?: Prisma.CommentUpdateManyWithoutParentNestedInput
@@ -849,6 +892,7 @@ export type CommentUncheckedUpdateWithoutParentInput = {
   theoryId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedUpdateManyWithoutParentNestedInput
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
 }
@@ -860,6 +904,7 @@ export type CommentUncheckedUpdateManyWithoutParentInput = {
   theoryId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type CommentCreateManyTheoryInput = {
@@ -869,6 +914,7 @@ export type CommentCreateManyTheoryInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type CommentUpdateWithoutTheoryInput = {
@@ -876,6 +922,7 @@ export type CommentUpdateWithoutTheoryInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   user?: Prisma.UserUpdateOneRequiredWithoutCommentsNestedInput
   parent?: Prisma.CommentUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.CommentUpdateManyWithoutParentNestedInput
@@ -889,6 +936,7 @@ export type CommentUncheckedUpdateWithoutTheoryInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedUpdateManyWithoutParentNestedInput
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
 }
@@ -900,6 +948,7 @@ export type CommentUncheckedUpdateManyWithoutTheoryInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 export type CommentCreateManyUserInput = {
@@ -909,6 +958,7 @@ export type CommentCreateManyUserInput = {
   parentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  visibility?: $Enums.ContentVisibility
 }
 
 export type CommentUpdateWithoutUserInput = {
@@ -916,6 +966,7 @@ export type CommentUpdateWithoutUserInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   theory?: Prisma.TheoryUpdateOneRequiredWithoutCommentsNestedInput
   parent?: Prisma.CommentUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.CommentUpdateManyWithoutParentNestedInput
@@ -929,6 +980,7 @@ export type CommentUncheckedUpdateWithoutUserInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
   replies?: Prisma.CommentUncheckedUpdateManyWithoutParentNestedInput
   likes?: Prisma.CommentLikeUncheckedUpdateManyWithoutCommentNestedInput
 }
@@ -940,6 +992,7 @@ export type CommentUncheckedUpdateManyWithoutUserInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  visibility?: Prisma.EnumContentVisibilityFieldUpdateOperationsInput | $Enums.ContentVisibility
 }
 
 
@@ -990,6 +1043,7 @@ export type CommentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   theory?: boolean | Prisma.TheoryDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.Comment$parentArgs<ExtArgs>
@@ -1006,6 +1060,7 @@ export type CommentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   theory?: boolean | Prisma.TheoryDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.Comment$parentArgs<ExtArgs>
@@ -1019,6 +1074,7 @@ export type CommentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   theory?: boolean | Prisma.TheoryDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.Comment$parentArgs<ExtArgs>
@@ -1032,9 +1088,10 @@ export type CommentSelectScalar = {
   parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  visibility?: boolean
 }
 
-export type CommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "userId" | "theoryId" | "parentId" | "createdAt" | "updatedAt", ExtArgs["result"]["comment"]>
+export type CommentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "userId" | "theoryId" | "parentId" | "createdAt" | "updatedAt" | "visibility", ExtArgs["result"]["comment"]>
 export type CommentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   theory?: boolean | Prisma.TheoryDefaultArgs<ExtArgs>
@@ -1071,6 +1128,7 @@ export type $CommentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     parentId: string | null
     createdAt: Date
     updatedAt: Date
+    visibility: $Enums.ContentVisibility
   }, ExtArgs["result"]["comment"]>
   composites: {}
 }
@@ -1506,6 +1564,7 @@ export interface CommentFieldRefs {
   readonly parentId: Prisma.FieldRef<"Comment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Comment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Comment", 'DateTime'>
+  readonly visibility: Prisma.FieldRef<"Comment", 'ContentVisibility'>
 }
     
 
