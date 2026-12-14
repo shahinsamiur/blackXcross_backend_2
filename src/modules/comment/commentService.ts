@@ -1,9 +1,14 @@
 import AppError from "../../shared/utils/AppError.js";
-import { Role, Prisma, NotificationType } from "../../../generated/prisma/client.js";
+import {
+  Role,
+  Prisma,
+  NotificationType,
+} from "../../../generated/prisma/client.js";
 import * as commentRepository from "./commentRepository.js";
 import { UpdateCommentInput, AdminCommentQuery } from "./commentTypes.js";
 import * as theoryRepository from "../theory/theoryRepository.js";
 import * as notificationService from "../notification/notificationService.js";
+import * as moderationService from "../moderation/moderationService.js";
 const assertOwner = (
   comment: { userId: string },
   requesterId: string,
@@ -72,10 +77,24 @@ export const createComment = async (data: {
     parentAuthorId = parent.userId;
   }
 
-  const comment = await commentRepository.createComment(data);
+  const { visibility, flagged, reason } = await moderationService.screenContent(
+    data.content,
+  );
+  const comment = await commentRepository.createComment({ ...data, visibility });
+
+  if (flagged) {
+    await moderationService.queueForReview(
+      ModerationTargetType.COMMENT,
+      comment.id,
+      reason,
+    );
+    return comment;
+  }
+
   await notifyCommentActivity(data.userId, data.theoryId, parentAuthorId);
   return comment;
 };
+
 
 export const createReply = async (
   parentId: string,
@@ -87,12 +106,25 @@ export const createReply = async (
     throw new AppError("Parent comment not found", 404);
   }
 
+  const { visibility, flagged, reason } =
+    await moderationService.screenContent(content);
   const comment = await commentRepository.createComment({
     content,
     userId,
     theoryId: parent.theoryId,
     parentId: parent.id,
+    visibility,
   });
+
+  if (flagged) {
+    await moderationService.queueForReview(
+      ModerationTargetType.COMMENT,
+      comment.id,
+      reason,
+    );
+    return comment;
+  }
+
   await notifyCommentActivity(userId, parent.theoryId, parent.userId);
   return comment;
 };
@@ -136,7 +168,7 @@ export const getCommentsByTheoryId = async (
   const skip = (page - 1) * limit;
   const [rawItems, total] = await Promise.all([
     commentRepository.findCommentsByTheoryId(theoryId, skip, limit, userId),
-    commentRepository.countCommentsByTheoryId(theoryId),
+    commentRepository.countCommentsByTheoryId(theoryId, userId),
   ]);
 
   const items = rawItems.map((item) => ({

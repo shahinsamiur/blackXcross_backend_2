@@ -10,6 +10,6 @@ model Theory {
   comments  Comment[]
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
-
+  visibility ContentVisibility @default(VISIBLE)
   @@map("theories")
 }

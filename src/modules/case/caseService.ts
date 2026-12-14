@@ -2,6 +2,7 @@ import AppError from "../../shared/utils/AppError.js";
 import * as caseRepository from "./caseRepository.js";
 import * as notificationService from "../notification/notificationService.js";
 import * as userRepository from "../user/userRepository.js";
+import * as moderationService from "../moderation/moderationService.js";
 import {
   NotificationType,
   PublishState,
@@ -75,7 +76,18 @@ const notifyCaseSubmitted = async (caseRecord: NotifiableCase) => {
   ]);
 };
 export const createCase = async (userId: string, data: CreateCaseInput) => {
+  const { flagged, reason } = await moderationService.screenContent(
+    `${data.title} ${data.description ?? ""} ${data.narrative ?? ""}`,
+  );
   const created = await caseRepository.createCase({ ...data, userId });
+
+  if (flagged) {
+    await moderationService.queueForReview(
+      ModerationTargetType.CASE,
+      created.id,
+      reason,
+    );
+  }
   await notifyCaseSubmitted(created);
   return created;
 };

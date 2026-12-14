@@ -4,11 +4,13 @@ import {
   PublishState,
   Prisma,
   NotificationType,
+  ContentVisibility
 } from "../../../generated/prisma/client.js";
 import * as notificationService from "../notification/notificationService.js";
 import * as caseRepository from "../case/caseRepository.js";
 import { AdminTheoryQuery } from "./theoryTypes.js";
 import * as theoryRepository from "./theoryRepository.js";
+import * as moderationService from "../moderation/moderationService.js";
 const assertOwner = (
   theory: { userId: string },
   requesterId: string,
@@ -29,7 +31,24 @@ export const createTheory = async (
     throw new AppError("Case not found", 404);
   }
 
-  return theoryRepository.createTheory({ ...data, userId, caseId });
+  const { visibility, flagged, reason } = await moderationService.screenContent(
+    `${data.title} ${data.content ?? ""}`,
+  );
+  const created = await theoryRepository.createTheory({
+    ...data,
+    userId,
+    caseId,
+    visibility,
+  });
+
+  if (flagged) {
+    await moderationService.queueForReview(
+      ModerationTargetType.THEORY,
+      created.id,
+      reason,
+    );
+  }
+  return created;
 };
 
 export const getTheoriesByCaseId = async (
@@ -69,7 +88,13 @@ export const getTheoryById = async (
   if (!theory) {
     throw new AppError("Theory not found", 404);
   }
-
+  if (
+    theory.visibility === ContentVisibility.HIDDEN &&
+    theory.userId !== requesterId &&
+    requesterRole !== Role.ADMIN
+  ) {
+    throw new AppError("Theory not found", 404);
+  }
   const caseRecord = await caseRepository.findCaseById(theory.caseId);
   if (
     caseRecord &&

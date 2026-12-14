@@ -13,7 +13,9 @@ const env = {
   jwtSecret: process.env.JWT_SECRET!,
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET!,
   accessTokenExpiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN || "7d",
-  refreshTokenExpiresInDays: Number(process.env.REFRESH_TOKEN_EXPIRES_IN_DAYS) || 7,
+  refreshTokenExpiresInDays:
+    Number(process.env.REFRESH_TOKEN_EXPIRES_IN_DAYS) || 7,
+  openaiApiKey: process.env.OPENAI_API_KEY ?? "",
 };
 
 export default env;

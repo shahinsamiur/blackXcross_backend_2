@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
-import { Prisma } from "../../../generated/prisma/client.js";
+import { Prisma, ContentVisibility } from "../../../generated/prisma/client.js";
 
 const commentWithRelations = {
   user: { select: { id: true, name: true, username: true, avatar: true } },
@@ -17,10 +17,15 @@ const likeFields = (userId?: string) => ({
   likes: { where: { userId: userId ?? "" }, select: { id: true } },
 });
 
+const visibleOrOwn = (userId?: string) => ({
+  OR: [{ visibility: ContentVisibility.VISIBLE }, { userId: userId ?? "" }],
+});
+
 const commentWithLikes = (userId?: string) => ({
   user: { select: authorSelect },
   ...likeFields(userId),
   replies: {
+    where: visibleOrOwn(userId),
     include: { user: { select: authorSelect }, ...likeFields(userId) },
     orderBy: { createdAt: "asc" as const },
   },
@@ -30,6 +35,7 @@ export const createComment = (data: {
   userId: string;
   theoryId: string;
   parentId?: string;
+  visibility?: ContentVisibility;
 }) =>
   prisma.comment.create({
     data,
@@ -46,16 +52,17 @@ export const findCommentsByTheoryId = (
   userId?: string,
 ) =>
   prisma.comment.findMany({
-    where: { theoryId, parentId: null },
+    where: { theoryId, parentId: null, ...visibleOrOwn(userId) },
     include: commentWithLikes(userId),
     orderBy: { createdAt: "desc" as const },
     skip,
     take,
   });
 
-export const countCommentsByTheoryId = (theoryId: string) =>
-  prisma.comment.count({ where: { theoryId, parentId: null } });
-
+export const countCommentsByTheoryId = (theoryId: string, userId?: string) =>
+  prisma.comment.count({
+    where: { theoryId, parentId: null, ...visibleOrOwn(userId) },
+  });
 export const findAllComments = (
   where: Prisma.CommentWhereInput,
   skip: number,

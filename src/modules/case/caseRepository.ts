@@ -4,6 +4,7 @@ import {
   InvestigationStatus,
   PublishState,
   Prisma,
+  ContentVisibility
 } from "../../../generated/prisma/client.js";
 
 const caseWithRelations = {
@@ -110,8 +111,17 @@ export const findCases = (
   });
 export const countCases = (where: Prisma.CaseWhereInput) =>
   prisma.case.count({ where });
+
+
 export const findTheoriesByCaseId = (caseId: string) =>
-  prisma.theory.findMany({ where: { caseId }, orderBy: { createdAt: "desc" } });
+  prisma.theory.findMany({
+    where: { caseId, visibility: ContentVisibility.VISIBLE },
+    orderBy: { createdAt: "desc" },
+  });
+
+
+
+
 export const createCaseFile = (data: {
   caseId: string;
   url: string;
