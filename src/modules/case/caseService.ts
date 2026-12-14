@@ -4,6 +4,7 @@ import * as notificationService from "../notification/notificationService.js";
 import * as userRepository from "../user/userRepository.js";
 import * as moderationService from "../moderation/moderationService.js";
 import {
+  ModerationTargetType,
   NotificationType,
   PublishState,
   Role,

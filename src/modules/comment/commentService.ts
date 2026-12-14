@@ -3,6 +3,7 @@ import {
   Role,
   Prisma,
   NotificationType,
+  ModerationTargetType,
 } from "../../../generated/prisma/client.js";
 import * as commentRepository from "./commentRepository.js";
 import { UpdateCommentInput, AdminCommentQuery } from "./commentTypes.js";

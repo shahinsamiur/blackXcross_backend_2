@@ -4,7 +4,8 @@ import {
   PublishState,
   Prisma,
   NotificationType,
-  ContentVisibility
+  ModerationTargetType,
+  ContentVisibility,
 } from "../../../generated/prisma/client.js";
 import * as notificationService from "../notification/notificationService.js";
 import * as caseRepository from "../case/caseRepository.js";
