@@ -153,6 +153,16 @@ export const upvoteTheory = async (theoryId: string, userId: string) => {
 
   await theoryRepository.upvoteTheory(userId, theoryId);
 
+  await notificationService.notifyUser({
+    userId: theory.userId,
+    actorId: userId,
+    type: NotificationType.UPVOTE,
+    title: "upvoted your theory",
+    message: theory.title,
+    referenceId: theory.caseId,
+    referenceType: "CASE",
+  });
+
   return {
     theoryId,
     upvoted: true,
