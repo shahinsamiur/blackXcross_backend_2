@@ -5,6 +5,9 @@ enum NotificationType {
   UPVOTE
   MESSAGE
   GROUP_ACTIVITY
+  CASE_SUBMITTED
+  CASE_APPROVED
+  CASE_REJECTED
 }
 
 model Notification {

@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
-
+import { Role } from "../../../generated/prisma/client.js";
 const publicUserSelect = {
   id: true,
   name: true,
@@ -20,7 +20,15 @@ export const findUserByUsername = (username: string) =>
 
 export const updateUser = (
   id: string,
-  data: { name?: string; username?: string; bio?: string; avatar?: string; title?: string; location?: string; website?: string },
+  data: {
+    name?: string;
+    username?: string;
+    bio?: string;
+    avatar?: string;
+    title?: string;
+    location?: string;
+    website?: string;
+  },
 ) => prisma.user.update({ where: { id }, data, select: publicUserSelect });
 
 export const findCasesByUserId = (userId: string) =>
@@ -70,5 +78,10 @@ export const searchUsers = (query: string, skip: number, take: number) =>
     orderBy: { createdAt: "desc" },
   });
 
-  export const deleteUser = (id: string) =>
-  prisma.user.delete({ where: { id } });
+export const deleteUser = (id: string) => prisma.user.delete({ where: { id } });
+
+export const findAdminIds = () =>
+  prisma.user.findMany({
+    where: { role: Role.ADMIN },
+    select: { id: true },
+  });

@@ -1,6 +1,9 @@
 import AppError from "../../shared/utils/AppError.js";
 import * as caseRepository from "./caseRepository.js";
+import * as notificationService from "../notification/notificationService.js";
+import * as userRepository from "../user/userRepository.js";
 import {
+  NotificationType,
   PublishState,
   Role,
   Prisma,
@@ -32,8 +35,50 @@ const assertEditable = (
     throw new AppError("Published cases can no longer be edited", 403);
   }
 };
-export const createCase = (userId: string, data: CreateCaseInput) =>
-  caseRepository.createCase({ ...data, userId });
+
+type NotifiableCase = { id: string; userId: string; title: string };
+
+const notifyCaseAuthor = (
+  caseRecord: NotifiableCase,
+  type: NotificationType,
+  title: string,
+) =>
+  notificationService.notifyUser({
+    userId: caseRecord.userId,
+    type,
+    title,
+    message: caseRecord.title,
+    referenceId: caseRecord.id,
+    referenceType: "CASE",
+  });
+
+const notifyCaseSubmitted = async (caseRecord: NotifiableCase) => {
+  const admins = await userRepository.findAdminIds();
+
+  await Promise.all([
+    notifyCaseAuthor(
+      caseRecord,
+      NotificationType.CASE_SUBMITTED,
+      "received your case and it is awaiting review",
+    ),
+    ...admins.map((admin) =>
+      notificationService.notifyUser({
+        userId: admin.id,
+        actorId: caseRecord.userId,
+        type: NotificationType.CASE_SUBMITTED,
+        title: "submitted a new case for review",
+        message: caseRecord.title,
+        referenceId: caseRecord.id,
+        referenceType: "CASE",
+      }),
+    ),
+  ]);
+};
+export const createCase = async (userId: string, data: CreateCaseInput) => {
+  const created = await caseRepository.createCase({ ...data, userId });
+  await notifyCaseSubmitted(created);
+  return created;
+};
 
 export const getCaseById = async (
   id: string,
@@ -95,7 +140,23 @@ export const publishCase = async (
   }
   assertOwner(found, requesterId, requesterRole);
 
-  return caseRepository.setPublishState(id, PublishState.PUBLISHED);
+  const published = await caseRepository.setPublishState(
+    id,
+    PublishState.PUBLISHED,
+  );
+
+  if (
+    requesterRole === Role.ADMIN &&
+    found.publishState !== PublishState.PUBLISHED
+  ) {
+    await notifyCaseAuthor(
+      found,
+      NotificationType.CASE_APPROVED,
+      "approved and published your case",
+    );
+  }
+
+  return published;
 };
 
 export const draftCase = async (
@@ -115,7 +176,20 @@ export const draftCase = async (
     throw new AppError("Published cases cannot be moved back to draft", 403);
   }
 
-  return caseRepository.setPublishState(id, PublishState.DRAFT);
+  const drafted = await caseRepository.setPublishState(id, PublishState.DRAFT);
+
+  if (
+    requesterRole === Role.ADMIN &&
+    found.publishState === PublishState.PUBLISHED
+  ) {
+    await notifyCaseAuthor(
+      found,
+      NotificationType.CASE_REJECTED,
+      "rejected your case and moved it back to draft",
+    );
+  }
+
+  return drafted;
 };
 
 export const listCases = async (query: CaseSearchQuery) => {
