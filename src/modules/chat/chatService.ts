@@ -11,6 +11,7 @@ import {
 import * as notificationService from "../notification/notificationService.js";
 const MESSAGE_PAGE_SIZE = 100;
 const USER_SEARCH_LIMIT = 8;
+const MAX_GROUP_MEMBERS = 50;
 const CONTACTS_LIMIT = 10;
 
 type ConversationRecord = Awaited<
