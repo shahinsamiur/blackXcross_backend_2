@@ -78,15 +78,7 @@ export const logout = async (
 ): Promise<void> => {
   try {
     clearAuthCookies(res);
-    const user = (req as any).user;
-    if (user?.id) {
-      await authService.logoutUser(user.id);
-    } else {
-      console.warn(
-        "Logout: No authenticated user found in request, but cookies cleared.",
-      );
-    }
-
+    await authService.logoutByRefreshToken(req.cookies?.[REFRESH_TOKEN_COOKIE]);
     sendResponse(res, 200, true, "Logout successful", null);
   } catch (error) {
     next(error);

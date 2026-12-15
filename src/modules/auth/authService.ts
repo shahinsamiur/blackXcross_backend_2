@@ -13,6 +13,7 @@ import {
 import {
   VerificationTokenType,
   Role,
+  UserStatus,
 } from "../../../generated/prisma/client.js";
 import {
   LoginInput,
@@ -23,7 +24,7 @@ import {
   ResetPasswordInput,
   VerifyEmailInput,
   AuthTokens,
-  ResendVerificationInput
+  ResendVerificationInput,
 } from "./authTypes.js";
 
 interface UserRecord {
@@ -67,7 +68,14 @@ const issueTokens = async (user: AuthUser): Promise<AuthTokens> => ({
   token: generateAccessToken(user.id, user.role),
   refreshToken: await issueRefreshToken(user.id),
 });
-
+const assertAccountActive = (status: UserStatus): void => {
+  if (status === UserStatus.BANNED) {
+    throw new AppError("Your account has been banned", 403);
+  }
+  if (status === UserStatus.SUSPENDED) {
+    throw new AppError("Your account has been suspended", 403);
+  }
+};
 export const registerUser = async (
   data: RegisterInput,
 ): Promise<AuthResult> => {
@@ -114,6 +122,8 @@ export const loginUser = async (data: LoginInput): Promise<AuthResult> => {
     throw new AppError("Invalid email or password", 401);
   }
 
+  assertAccountActive(found.status);
+
   const user = toAuthUser(found);
   const tokens = await issueTokens(user);
   return { user, tokens };
@@ -123,7 +133,18 @@ export const loginUser = async (data: LoginInput): Promise<AuthResult> => {
 export const logoutUser = async (userId: string): Promise<void> => {
   await authRepository.revokeAllUserRefreshTokens(userId);
 };
+export const logoutByRefreshToken = async (
+  rawRefreshToken: string | undefined,
+): Promise<void> => {
+  if (!rawRefreshToken) return;
 
+  const existing = await authRepository.findRefreshTokenByHash(
+    hashToken(rawRefreshToken),
+  );
+  if (existing) {
+    await logoutUser(existing.userId);
+  }
+};
 export const refreshTokens = async (
   rawRefreshToken: string | undefined,
 ): Promise<AuthTokens> => {
@@ -141,7 +162,7 @@ export const refreshTokens = async (
   if (!found) {
     throw new AppError("User not found", 404);
   }
-
+  assertAccountActive(found.status);
   const user = toAuthUser(found);
   const newRawRefreshToken = generateRawToken();
   const expiresAt = new Date(

@@ -19,6 +19,8 @@ import {
   UpdateReportInput,
 } from "./adminTypes.js";
 import * as emailNotificationService from "../notification/emailNotificationService.js";
+import * as authRepository from "../auth/authRepository.js";
+import * as moderationService from "../moderation/moderationService.js";
 export const getDashboard = async () => {
   const [totals, last7, last30, recentUsers, recentReports] = await Promise.all(
     [
@@ -90,6 +92,7 @@ export const suspendUser = async (id: string) => {
     id,
     UserStatus.SUSPENDED,
   );
+  await authRepository.revokeAllUserRefreshTokens(id);
   if (user.status !== UserStatus.SUSPENDED) {
     void emailNotificationService.accountSuspended(id);
   }
@@ -102,6 +105,7 @@ export const banUser = async (id: string) => {
   if (user.role === Role.ADMIN) throw new AppError("Cannot ban an admin", 403);
 
   const updated = await adminRepository.updateUserStatus(id, UserStatus.BANNED);
+  await authRepository.revokeAllUserRefreshTokens(id);
   if (user.status !== UserStatus.BANNED) {
     void emailNotificationService.accountBanned(id);
   }
@@ -252,36 +256,11 @@ export const getModerationQueue = async (query: AdminModerationQuery) => {
   };
 };
 
-export const approveModeration = async (id: string, adminId: string) => {
-  const item = await adminRepository.findModerationItemById(id);
-  if (!item) throw new AppError("Moderation item not found", 404);
-  if (item.status !== ModerationStatus.PENDING) {
-    throw new AppError("This item has already been reviewed", 400);
-  }
+export const approveModeration = (id: string, adminId: string) =>
+  moderationService.approveModeration(id, adminId);
 
-  return adminRepository.updateModerationItem(id, {
-    status: ModerationStatus.APPROVED,
-    reviewedBy: adminId,
-  });
-};
-
-export const rejectModeration = async (id: string, adminId: string) => {
-  const item = await adminRepository.findModerationItemById(id);
-  if (!item) throw new AppError("Moderation item not found", 404);
-  if (item.status !== ModerationStatus.PENDING) {
-    throw new AppError("This item has already been reviewed", 400);
-  }
-
-  const updated = await adminRepository.updateModerationItem(id, {
-    status: ModerationStatus.REJECTED,
-    reviewedBy: adminId,
-  });
-  void emailNotificationService.moderationRejected(
-    item.targetType,
-    item.targetId,
-  );
-  return updated;
-};
+export const rejectModeration = (id: string, adminId: string) =>
+  moderationService.rejectModeration(id, adminId);
 
 export const getAnalytics = async () => {
   const [totals, last7, last30, casesByCategory, reportsByStatus] =
@@ -316,10 +295,7 @@ export const reactivateUser = async (id: string) => {
   if (user.status === UserStatus.ACTIVE)
     throw new AppError("User is already active", 400);
 
-  const updated = await adminRepository.updateUserStatus(
-    id,
-    UserStatus.ACTIVE,
-  );
+  const updated = await adminRepository.updateUserStatus(id, UserStatus.ACTIVE);
   void emailNotificationService.accountReactivated(id);
   return formatUserWithCounts(updated);
 };
@@ -335,7 +311,11 @@ const formatUserWithCounts = (user: {
   [key: string]: unknown;
 }) => {
   const { _count, ...rest } = user;
-  return { ...rest, casesSubmitted: _count.cases, reportsFiled: _count.reports };
+  return {
+    ...rest,
+    casesSubmitted: _count.cases,
+    reportsFiled: _count.reports,
+  };
 };
 
 export const getCaseById = async (id: string) => {
