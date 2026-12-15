@@ -14,7 +14,7 @@ model User {
   title           String?
   location        String?
   website         String?
-  password        String
+  password        String?
   role            Role       @default(MEMBER)
   status          UserStatus @default(ACTIVE)
   isEmailVerified Boolean    @default(false)
@@ -23,6 +23,7 @@ model User {
 
   refreshTokens      RefreshToken[]
   verificationTokens VerificationToken[]
+  socialAccounts     SocialAccount[]
 
   cases                    Case[]
   theories                 Theory[]

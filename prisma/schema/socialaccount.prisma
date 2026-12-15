@@ -1,0 +1,17 @@
+enum AuthProvider {
+  GOOGLE
+  FACEBOOK
+}
+
+model SocialAccount {
+  id                String       @id @default(uuid())
+  provider          AuthProvider
+  providerAccountId String
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime     @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("social_accounts")
+}

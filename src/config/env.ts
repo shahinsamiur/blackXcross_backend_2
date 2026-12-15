@@ -23,6 +23,9 @@ const env = {
     "",
   ),
   supportEmail: process.env.SUPPORT_EMAIL ?? "",
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+  facebookAppId: process.env.FACEBOOK_APP_ID ?? "",
+  facebookAppSecret: process.env.FACEBOOK_APP_SECRET ?? "",
 };
 
 export default env;

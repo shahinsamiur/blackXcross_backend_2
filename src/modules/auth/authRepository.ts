@@ -1,5 +1,8 @@
 import { prisma } from "../../lib/prisma.js";
-import { VerificationTokenType } from "../../../generated/prisma/client.js";
+import {
+  AuthProvider,
+  VerificationTokenType,
+} from "../../../generated/prisma/client.js";
 
 export const findUserByEmail = (email: string) =>
   prisma.user.findUnique({ where: { email } });
@@ -70,4 +73,55 @@ export const markVerificationTokenUsed = (tokenHash: string) =>
   prisma.verificationToken.findFirst({
     where: { userId, type },
     orderBy: { createdAt: "desc" },
+  });
+
+  export const findUserByEmailInsensitive = (email: string) =>
+  prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+  });
+
+export const findSocialAccount = (
+  provider: AuthProvider,
+  providerAccountId: string,
+) =>
+  prisma.socialAccount.findUnique({
+    where: { provider_providerAccountId: { provider, providerAccountId } },
+    include: { user: true },
+  });
+
+export const createSocialAccount = (
+  userId: string,
+  provider: AuthProvider,
+  providerAccountId: string,
+) =>
+  prisma.socialAccount.create({
+    data: { userId, provider, providerAccountId },
+  });
+
+export const createSocialUser = (data: {
+  name: string;
+  email: string;
+  avatar?: string;
+  provider: AuthProvider;
+  providerAccountId: string;
+}) =>
+  prisma.user.create({
+    data: {
+      name: data.name,
+      email: data.email,
+      avatar: data.avatar,
+      isEmailVerified: true,
+      socialAccounts: {
+        create: {
+          provider: data.provider,
+          providerAccountId: data.providerAccountId,
+        },
+      },
+    },
+  });
+
+export const verifyAndClearPassword = (id: string) =>
+  prisma.user.update({
+    where: { id },
+    data: { isEmailVerified: true, password: null },
   });

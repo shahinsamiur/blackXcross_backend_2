@@ -1,4 +1,4 @@
-import { Role } from "../../../generated/prisma/client.js";
+import { AuthProvider, Role } from "../../../generated/prisma/client.js";
 
 export interface AuthUser {
   id: string;
@@ -44,4 +44,20 @@ export interface AuthResult {
 
 export interface ResendVerificationInput {
   email: string;
+}
+
+export interface SocialProfile {
+  provider: AuthProvider;
+  providerAccountId: string;
+  email: string;
+  name: string;
+  avatar?: string;
+}
+
+export interface GoogleLoginInput {
+  idToken: string;
+}
+
+export interface FacebookLoginInput {
+  accessToken: string;
 }

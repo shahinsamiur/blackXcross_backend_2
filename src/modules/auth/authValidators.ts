@@ -113,3 +113,11 @@ export const resendVerificationSchema = yup.object({
     .email("Invalid email format")
     .required("Email is required"),
 });
+
+export const googleLoginSchema = yup.object({
+  idToken: yup.string().required("Google token is required"),
+});
+
+export const facebookLoginSchema = yup.object({
+  accessToken: yup.string().required("Facebook token is required"),
+});

@@ -2,7 +2,10 @@ import { Request, Response, NextFunction } from "express";
 import * as authService from "./authService.js";
 import sendResponse from "../../shared/utils/response.js";
 import env from "../../config/env.js";
-
+import {
+  verifyFacebookToken,
+  verifyGoogleToken,
+} from "./socialAuthProviders.js";
 const ACCESS_TOKEN_COOKIE = "token";
 const REFRESH_TOKEN_COOKIE = "refreshToken";
 
@@ -171,6 +174,36 @@ export const me = async (
   try {
     const user = await authService.getMe((req as any).user.id);
     sendResponse(res, 200, true, "Current user", user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const googleLogin = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const profile = await verifyGoogleToken(req.body.idToken);
+    const { user, tokens } = await authService.socialLogin(profile);
+    setAuthCookies(res, tokens.token, tokens.refreshToken);
+    sendResponse(res, 200, true, "Login successful", user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const facebookLogin = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const profile = await verifyFacebookToken(req.body.accessToken);
+    const { user, tokens } = await authService.socialLogin(profile);
+    setAuthCookies(res, tokens.token, tokens.refreshToken);
+    sendResponse(res, 200, true, "Login successful", user);
   } catch (error) {
     next(error);
   }

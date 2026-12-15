@@ -11,6 +11,8 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   resendVerificationSchema,
+  googleLoginSchema,
+  facebookLoginSchema,
 } from "./authValidators.js";
 
 const router = Router();
@@ -201,6 +203,66 @@ router.post(
   "/reset-password",
   validate(resetPasswordSchema),
   authController.resetPassword,
+);
+
+/**
+ * @openapi
+ * /api/auth/google:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Sign in or sign up with Google
+ *     description: Verifies a Google ID token, creates or links the account, and sets access/refresh cookies.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - idToken
+ *             properties:
+ *               idToken:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *       401:
+ *         description: Invalid Google token
+ */
+router.post("/google", validate(googleLoginSchema), authController.googleLogin);
+
+/**
+ * @openapi
+ * /api/auth/facebook:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Sign in or sign up with Facebook
+ *     description: Verifies a Facebook access token, creates or links the account, and sets access/refresh cookies.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - accessToken
+ *             properties:
+ *               accessToken:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful
+ *       400:
+ *         description: Facebook account has no email address
+ *       401:
+ *         description: Invalid Facebook token
+ */
+router.post(
+  "/facebook",
+  validate(facebookLoginSchema),
+  authController.facebookLogin,
 );
 
 /**

@@ -113,7 +113,7 @@ export const registerUser = async (
 
 export const loginUser = async (data: LoginInput): Promise<AuthResult> => {
   const found = await authRepository.findUserByEmail(data.email);
-  if (!found) {
+  if (!found || !found.password) {
     throw new AppError("Invalid email or password", 401);
   }
 
@@ -292,4 +292,50 @@ export const getMe = async (userId: string): Promise<AuthUser> => {
   }
 
   return toAuthUser(found);
+};
+const resolveSocialUser = async (profile: SocialProfile) => {
+  const linked = await authRepository.findSocialAccount(
+    profile.provider,
+    profile.providerAccountId,
+  );
+  if (linked) return linked.user;
+
+  const existing = await authRepository.findUserByEmailInsensitive(
+    profile.email,
+  );
+  if (!existing) {
+    const created = await authRepository.createSocialUser(profile);
+    sendWelcomeEmail(created.email, created.name).catch((error) =>
+      console.error("Failed to send welcome email:", error),
+    );
+    return created;
+  }
+
+  assertAccountActive(existing.status);
+  if (!existing.isEmailVerified) {
+    await authRepository.verifyAndClearPassword(existing.id);
+    await authRepository.revokeAllUserRefreshTokens(existing.id);
+  }
+  await authRepository.createSocialAccount(
+    existing.id,
+    profile.provider,
+    profile.providerAccountId,
+  );
+
+  const refreshed = await authRepository.findUserById(existing.id);
+  if (!refreshed) {
+    throw new AppError("User not found", 404);
+  }
+  return refreshed;
+};
+
+export const socialLogin = async (
+  profile: SocialProfile,
+): Promise<AuthResult> => {
+  const found = await resolveSocialUser(profile);
+  assertAccountActive(found.status);
+
+  const user = toAuthUser(found);
+  const tokens = await issueTokens(user);
+  return { user, tokens };
 };
