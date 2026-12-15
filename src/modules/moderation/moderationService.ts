@@ -3,12 +3,16 @@ import {
   ModerationTargetType,
   ModerationStatus,
   ContentVisibility,
+  NotificationType,
+  PublishState,
   Prisma,
 } from "../../../generated/prisma/client.js";
 import * as moderationRepository from "./moderationRepository.js";
 import * as aiService from "./aiService.js";
-import { ModerationQueueQuery } from "./moderationTypes.js";
+import * as caseRepository from "../case/caseRepository.js";
+import * as notificationService from "../notification/notificationService.js";
 import * as emailNotificationService from "../notification/emailNotificationService.js";
+import { ModerationQueueQuery } from "./moderationTypes.js";
 export const checkCase = async (caseId: string) => {
   const caseRecord = await moderationRepository.findCaseById(caseId);
   if (!caseRecord) {
@@ -97,7 +101,43 @@ export const getModerationItemById = async (id: string) => {
   );
   return { ...item, target };
 };
+export const getLatestCaseReview = (caseId: string) =>
+  moderationRepository.findLatestItem(ModerationTargetType.CASE, caseId);
 
+const publishApprovedCase = async (caseId: string): Promise<void> => {
+  const found = await caseRepository.findCaseById(caseId);
+  if (!found || found.publishState === PublishState.PUBLISHED) return;
+
+  await caseRepository.setPublishState(caseId, PublishState.PUBLISHED);
+  await notificationService.notifyUser({
+    userId: found.userId,
+    type: NotificationType.CASE_APPROVED,
+    title: "approved and published your case",
+    message: found.title,
+    referenceId: found.id,
+    referenceType: "CASE",
+  });
+  void emailNotificationService.casePublished(
+    found.userId,
+    found.id,
+    found.title,
+  );
+};
+
+const returnRejectedCaseToDraft = async (caseId: string): Promise<void> => {
+  const found = await caseRepository.findCaseById(caseId);
+  if (!found) return;
+
+  await caseRepository.setPublishState(caseId, PublishState.DRAFT);
+  await notificationService.notifyUser({
+    userId: found.userId,
+    type: NotificationType.CASE_REJECTED,
+    title: "rejected your case and moved it back to draft",
+    message: found.title,
+    referenceId: found.id,
+    referenceType: "CASE",
+  });
+};
 export const approveModeration = async (id: string, adminId: string) => {
   const item = await moderationRepository.findModerationItemById(id);
   if (!item) {
@@ -116,6 +156,9 @@ export const approveModeration = async (id: string, adminId: string) => {
     item.targetId,
     ContentVisibility.VISIBLE,
   );
+  if (item.targetType === ModerationTargetType.CASE) {
+    await publishApprovedCase(item.targetId);
+  }
   return updated;
 };
 
@@ -128,6 +171,9 @@ export const rejectModeration = async (id: string, adminId: string) => {
     throw new AppError("This item has already been reviewed", 400);
   }
 
+  if (item.targetType === ModerationTargetType.CASE) {
+    await returnRejectedCaseToDraft(item.targetId);
+  }
   const updated = await moderationRepository.updateModerationItem(id, {
     status: ModerationStatus.REJECTED,
     reviewedBy: adminId,

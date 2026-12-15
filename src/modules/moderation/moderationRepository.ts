@@ -100,3 +100,12 @@ export const findTarget = async (
     select: { id: true, title: true, description: true },
   });
 };
+
+export const findLatestItem = (
+  targetType: ModerationTargetType,
+  targetId: string,
+) =>
+  prisma.moderationItem.findFirst({
+    where: { targetType, targetId },
+    orderBy: { createdAt: "desc" },
+  });

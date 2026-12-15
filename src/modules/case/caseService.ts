@@ -4,7 +4,9 @@ import * as notificationService from "../notification/notificationService.js";
 import * as userRepository from "../user/userRepository.js";
 import * as moderationService from "../moderation/moderationService.js";
 import * as emailNotificationService from "../notification/emailNotificationService.js";
+
 import {
+  ModerationStatus,
   ModerationTargetType,
   NotificationType,
   PublishState,
@@ -146,7 +148,52 @@ export const deleteCase = async (
     void emailNotificationService.contentRemoved(found.userId, "case");
   }
 };
+type ScreenableCase = NotifiableCase & {
+  description: string | null;
+  narrative: string | null;
+  updatedAt: Date;
+};
 
+const assertOwnerCanPublish = async (
+  caseRecord: ScreenableCase,
+): Promise<void> => {
+  const latest = await moderationService.getLatestCaseReview(caseRecord.id);
+
+  if (latest?.status === ModerationStatus.PENDING) {
+    throw new AppError(
+      "Your case is under review and will be published once a moderator approves it",
+      403,
+    );
+  }
+  if (
+    latest?.status === ModerationStatus.REJECTED &&
+    caseRecord.updatedAt.getTime() <= latest.updatedAt.getTime()
+  ) {
+    throw new AppError(
+      "A moderator rejected this case. Edit it before submitting again",
+      403,
+    );
+  }
+
+  const { flagged, reason } = await moderationService.screenContent(
+    `${caseRecord.title} ${caseRecord.description ?? ""} ${caseRecord.narrative ?? ""}`,
+  );
+  if (flagged) {
+    await moderationService.queueForReview(
+      ModerationTargetType.CASE,
+      caseRecord.id,
+      reason,
+    );
+    void emailNotificationService.caseUnderReview(
+      caseRecord.userId,
+      caseRecord.title,
+    );
+    throw new AppError(
+      "Your case was sent for review and will be published once a moderator approves it",
+      403,
+    );
+  }
+};
 
 export const publishCase = async (
   id: string,
@@ -158,6 +205,10 @@ export const publishCase = async (
     throw new AppError("Case not found", 404);
   }
   assertOwner(found, requesterId, requesterRole);
+
+  if (requesterRole !== Role.ADMIN) {
+    await assertOwnerCanPublish(found);
+  }
 
   const published = await caseRepository.setPublishState(
     id,

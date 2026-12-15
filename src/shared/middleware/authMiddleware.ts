@@ -3,7 +3,8 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { prisma } from "../../lib/prisma.js";
 import AppError from "../utils/AppError.js";
 import env from "../../config/env.js";
-import logger from "../logger/logger.js";
+import { UserStatus } from "../../../generated/prisma/client.js";
+
 interface DecodedToken extends JwtPayload {
   id: string;
   role: string;
@@ -15,7 +16,6 @@ const authMiddleware = async (
   next: NextFunction,
 ): Promise<void> => {
   const token = req.cookies?.token;
-  logger.info("token",token)
   if (!token) {
     return next(new AppError("Unauthorized, token missing", 401));
   }
@@ -30,17 +30,24 @@ const authMiddleware = async (
   try {
     const user = await prisma.user.findUnique({
       where: { id: decoded.id },
-      select: { id: true, name: true, email: true, role: true, isEmailVerified: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        status: true,
+        isEmailVerified: true,
+      },
     });
     if (!user) {
       return next(new AppError("User not found", 404));
     }
 
-    if ((user as any).status === "SUSPENDED") {
+    if (user.status === UserStatus.SUSPENDED) {
       return next(new AppError("Your account has been suspended", 403));
     }
 
-    if ((user as any).status === "BANNED") {
+    if (user.status === UserStatus.BANNED) {
       return next(new AppError("Your account has been banned", 403));
     }
 

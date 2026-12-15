@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { prisma } from "../../lib/prisma.js";
 import env from "../../config/env.js";
+import { UserStatus } from "../../../generated/prisma/client.js";
 
 interface DecodedToken extends JwtPayload {
   id: string;
@@ -23,10 +24,17 @@ const optionalAuthMiddleware = async (
     const decoded = jwt.verify(token, env.jwtSecret) as DecodedToken;
     const user = await prisma.user.findUnique({
       where: { id: decoded.id },
-      select: { id: true, name: true, email: true, role: true, isEmailVerified: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        status: true,
+        isEmailVerified: true,
+      },
     });
 
-    if (user) {
+    if (user && user.status === UserStatus.ACTIVE) {
       (req as any).user = user;
     }
   } catch {
