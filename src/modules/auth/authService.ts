@@ -25,6 +25,7 @@ import {
   VerifyEmailInput,
   AuthTokens,
   ResendVerificationInput,
+  SocialProfile,
 } from "./authTypes.js";
 
 interface UserRecord {
