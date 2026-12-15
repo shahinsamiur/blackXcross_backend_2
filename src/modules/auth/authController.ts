@@ -121,7 +121,24 @@ export const verifyEmail = async (
     next(error);
   }
 };
-
+export const resendVerification = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    await authService.resendVerification(req.body);
+    sendResponse(
+      res,
+      200,
+      true,
+      "If that email is registered and not yet verified, a new verification link has been sent",
+      null,
+    );
+  } catch (error) {
+    next(error);
+  }
+};
 export const forgotPassword = async (
   req: Request,
   res: Response,

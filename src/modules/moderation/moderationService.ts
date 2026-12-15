@@ -8,7 +8,7 @@ import {
 import * as moderationRepository from "./moderationRepository.js";
 import * as aiService from "./aiService.js";
 import { ModerationQueueQuery } from "./moderationTypes.js";
-
+import * as emailNotificationService from "../notification/emailNotificationService.js";
 export const checkCase = async (caseId: string) => {
   const caseRecord = await moderationRepository.findCaseById(caseId);
   if (!caseRecord) {
@@ -91,7 +91,10 @@ export const getModerationItemById = async (id: string) => {
   if (!item) {
     throw new AppError("Moderation item not found", 404);
   }
-  const target = await moderationRepository.findTarget(item.targetType, item.targetId);
+  const target = await moderationRepository.findTarget(
+    item.targetType,
+    item.targetId,
+  );
   return { ...item, target };
 };
 
@@ -133,6 +136,10 @@ export const rejectModeration = async (id: string, adminId: string) => {
     item.targetType,
     item.targetId,
     ContentVisibility.HIDDEN,
+  );
+  void emailNotificationService.moderationRejected(
+    item.targetType,
+    item.targetId,
   );
   return updated;
 };

@@ -3,6 +3,7 @@ import * as caseRepository from "./caseRepository.js";
 import * as notificationService from "../notification/notificationService.js";
 import * as userRepository from "../user/userRepository.js";
 import * as moderationService from "../moderation/moderationService.js";
+import * as emailNotificationService from "../notification/emailNotificationService.js";
 import {
   ModerationTargetType,
   NotificationType,
@@ -88,11 +89,11 @@ export const createCase = async (userId: string, data: CreateCaseInput) => {
       created.id,
       reason,
     );
+    void emailNotificationService.caseUnderReview(userId, created.title);
   }
   await notifyCaseSubmitted(created);
   return created;
 };
-
 export const getCaseById = async (
   id: string,
   requesterId?: string,
@@ -140,7 +141,12 @@ export const deleteCase = async (
   assertOwner(found, requesterId, requesterRole);
   assertEditable(found, requesterRole);
   await caseRepository.deleteCase(id);
+
+  if (requesterRole === Role.ADMIN && found.userId !== requesterId) {
+    void emailNotificationService.contentRemoved(found.userId, "case");
+  }
 };
+
 
 export const publishCase = async (
   id: string,
@@ -166,6 +172,11 @@ export const publishCase = async (
       found,
       NotificationType.CASE_APPROVED,
       "approved and published your case",
+    );
+    void emailNotificationService.casePublished(
+      found.userId,
+      found.id,
+      found.title,
     );
   }
 
@@ -200,6 +211,7 @@ export const draftCase = async (
       NotificationType.CASE_REJECTED,
       "rejected your case and moved it back to draft",
     );
+    void emailNotificationService.caseRejected(found.userId, found.title);
   }
 
   return drafted;

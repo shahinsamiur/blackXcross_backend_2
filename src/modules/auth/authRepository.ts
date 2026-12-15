@@ -61,3 +61,13 @@ export const markVerificationTokenUsed = (tokenHash: string) =>
     where: { tokenHash },
     data: { usedAt: new Date() },
   });
+
+
+  export const findLatestVerificationToken = (
+  userId: string,
+  type: VerificationTokenType,
+) =>
+  prisma.verificationToken.findFirst({
+    where: { userId, type },
+    orderBy: { createdAt: "desc" },
+  });

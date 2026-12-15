@@ -41,3 +41,7 @@ export interface AuthResult {
   user: AuthUser;
   tokens: AuthTokens;
 }
+
+export interface ResendVerificationInput {
+  email: string;
+}

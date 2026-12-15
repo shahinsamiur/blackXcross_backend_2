@@ -10,6 +10,7 @@ import { UpdateCommentInput, AdminCommentQuery } from "./commentTypes.js";
 import * as theoryRepository from "../theory/theoryRepository.js";
 import * as notificationService from "../notification/notificationService.js";
 import * as moderationService from "../moderation/moderationService.js";
+import * as emailNotificationService from "../notification/emailNotificationService.js";
 const assertOwner = (
   comment: { userId: string },
   requesterId: string,
@@ -243,6 +244,10 @@ export const deleteComment = async (
   }
   assertOwner(comment, requesterId, requesterRole);
   await commentRepository.deleteComment(id);
+
+  if (requesterRole === Role.ADMIN && comment.userId !== requesterId) {
+    void emailNotificationService.contentRemoved(comment.userId, "comment");
+  }
 };
 
 export const unlikeComment = async (id: string, userId: string) => {

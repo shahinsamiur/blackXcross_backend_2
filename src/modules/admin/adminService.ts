@@ -18,7 +18,7 @@ import {
   AdminModerationQuery,
   UpdateReportInput,
 } from "./adminTypes.js";
-
+import * as emailNotificationService from "../notification/emailNotificationService.js";
 export const getDashboard = async () => {
   const [totals, last7, last30, recentUsers, recentReports] = await Promise.all(
     [
@@ -86,9 +86,14 @@ export const suspendUser = async (id: string) => {
   if (user.status === UserStatus.BANNED)
     throw new AppError("User is already banned", 400);
 
-  return formatUserWithCounts(
-    await adminRepository.updateUserStatus(id, UserStatus.SUSPENDED),
+  const updated = await adminRepository.updateUserStatus(
+    id,
+    UserStatus.SUSPENDED,
   );
+  if (user.status !== UserStatus.SUSPENDED) {
+    void emailNotificationService.accountSuspended(id);
+  }
+  return formatUserWithCounts(updated);
 };
 
 export const banUser = async (id: string) => {
@@ -96,9 +101,11 @@ export const banUser = async (id: string) => {
   if (!user) throw new AppError("User not found", 404);
   if (user.role === Role.ADMIN) throw new AppError("Cannot ban an admin", 403);
 
-  return formatUserWithCounts(
-    await adminRepository.updateUserStatus(id, UserStatus.BANNED),
-  );
+  const updated = await adminRepository.updateUserStatus(id, UserStatus.BANNED);
+  if (user.status !== UserStatus.BANNED) {
+    void emailNotificationService.accountBanned(id);
+  }
+  return formatUserWithCounts(updated);
 };
 
 export const getCases = async (query: AdminCaseQuery) => {
@@ -145,6 +152,7 @@ export const deleteCase = async (id: string) => {
   if (!caseRecord) throw new AppError("Case not found", 404);
 
   await adminRepository.deleteCase(id);
+  void emailNotificationService.contentRemoved(caseRecord.user.id, "case");
 };
 
 export const getReports = async (query: AdminReportQuery) => {
@@ -264,10 +272,15 @@ export const rejectModeration = async (id: string, adminId: string) => {
     throw new AppError("This item has already been reviewed", 400);
   }
 
-  return adminRepository.updateModerationItem(id, {
+  const updated = await adminRepository.updateModerationItem(id, {
     status: ModerationStatus.REJECTED,
     reviewedBy: adminId,
   });
+  void emailNotificationService.moderationRejected(
+    item.targetType,
+    item.targetId,
+  );
+  return updated;
 };
 
 export const getAnalytics = async () => {
@@ -303,9 +316,12 @@ export const reactivateUser = async (id: string) => {
   if (user.status === UserStatus.ACTIVE)
     throw new AppError("User is already active", 400);
 
-  return formatUserWithCounts(
-    await adminRepository.updateUserStatus(id, UserStatus.ACTIVE),
+  const updated = await adminRepository.updateUserStatus(
+    id,
+    UserStatus.ACTIVE,
   );
+  void emailNotificationService.accountReactivated(id);
+  return formatUserWithCounts(updated);
 };
 
 export const getUserById = async (id: string) => {

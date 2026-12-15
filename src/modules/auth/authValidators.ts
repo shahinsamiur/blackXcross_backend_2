@@ -105,3 +105,11 @@ export const resetPasswordSchema = yup.object({
     .min(6, "New password must be at least 6 characters")
     .required("New password is required"),
 });
+
+
+export const resendVerificationSchema = yup.object({
+  email: yup
+    .string()
+    .email("Invalid email format")
+    .required("Email is required"),
+});

@@ -11,7 +11,7 @@ import { buildCaseUnderReviewEmail } from "./emailTemplates/caseUnderReviewEmail
 import { buildCasePublishedEmail } from "./emailTemplates/casePublishedEmail.js";
 import { buildCaseRejectedEmail } from "./emailTemplates/caseRejectedEmail.js";
 import { buildContentRemovedEmail } from "./emailTemplates/contentRemovedEmail.js";
-
+import { buildAccountReactivatedEmail } from "./emailTemplates/accountReactivatedEmail.js";
 const resend = env.resendApiKey ? new Resend(env.resendApiKey) : null;
 
 const sendEmail = async (to: string, template: EmailTemplate): Promise<void> => {
@@ -149,6 +149,20 @@ export const sendContentRemovedEmail = async (
       contentType,
       reason,
       supportEmail: env.supportEmail,
+    }),
+  );
+};
+
+
+export const sendAccountReactivatedEmail = async (
+  to: string,
+  name: string,
+): Promise<void> => {
+  await sendEmail(
+    to,
+    buildAccountReactivatedEmail({
+      name,
+      loginUrl: `${env.frontendUrl}/auth/login`,
     }),
   );
 };

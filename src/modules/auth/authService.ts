@@ -5,6 +5,12 @@ import env from "../../config/env.js";
 import * as authRepository from "./authRepository.js";
 import { generateRawToken, hashToken } from "./authTokenUtils.js";
 import {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendPasswordChangedEmail,
+  sendWelcomeEmail,
+} from "../../lib/mailer.js";
+import {
   VerificationTokenType,
   Role,
 } from "../../../generated/prisma/client.js";
@@ -17,6 +23,7 @@ import {
   ResetPasswordInput,
   VerifyEmailInput,
   AuthTokens,
+  ResendVerificationInput
 } from "./authTypes.js";
 
 interface UserRecord {
@@ -85,6 +92,10 @@ export const registerUser = async (
     type: VerificationTokenType.EMAIL_VERIFICATION,
     expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
   });
+
+  sendVerificationEmail(created.email, created.name, rawVerifyToken).catch(
+    (error) => console.error("Failed to send verification email:", error),
+  );
 
   const user = toAuthUser(created);
   const tokens = await issueTokens(user);
@@ -168,6 +179,42 @@ export const verifyEmail = async (data: VerifyEmailInput): Promise<void> => {
 
   await authRepository.markEmailVerified(record.userId);
   await authRepository.markVerificationTokenUsed(tokenHash);
+
+  const verifiedUser = await authRepository.findUserById(record.userId);
+  if (verifiedUser) {
+    sendWelcomeEmail(verifiedUser.email, verifiedUser.name).catch((error) =>
+      console.error("Failed to send welcome email:", error),
+    );
+  }
+};
+
+const RESEND_COOLDOWN_MS = 60 * 1000;
+
+export const resendVerification = async (
+  data: ResendVerificationInput,
+): Promise<void> => {
+  const found = await authRepository.findUserByEmail(data.email);
+  if (!found || found.isEmailVerified) return;
+
+  const latest = await authRepository.findLatestVerificationToken(
+    found.id,
+    VerificationTokenType.EMAIL_VERIFICATION,
+  );
+  if (latest && Date.now() - latest.createdAt.getTime() < RESEND_COOLDOWN_MS) {
+    return;
+  }
+
+  const rawVerifyToken = generateRawToken();
+  await authRepository.createVerificationToken({
+    tokenHash: hashToken(rawVerifyToken),
+    userId: found.id,
+    type: VerificationTokenType.EMAIL_VERIFICATION,
+    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+  });
+
+  sendVerificationEmail(found.email, found.name, rawVerifyToken).catch(
+    (error) => console.error("Failed to send verification email:", error),
+  );
 };
 
 export const forgotPassword = async (
@@ -183,6 +230,10 @@ export const forgotPassword = async (
     type: VerificationTokenType.PASSWORD_RESET,
     expiresAt: new Date(Date.now() + 60 * 60 * 1000),
   });
+
+  sendPasswordResetEmail(found.email, found.name, rawResetToken).catch(
+    (error) => console.error("Failed to send password reset email:", error),
+  );
 };
 
 export const resetPassword = async (
@@ -204,6 +255,13 @@ export const resetPassword = async (
   await authRepository.updateUserPassword(record.userId, hashedPassword);
   await authRepository.markVerificationTokenUsed(tokenHash);
   await authRepository.revokeAllUserRefreshTokens(record.userId);
+
+  const resetUser = await authRepository.findUserById(record.userId);
+  if (resetUser) {
+    sendPasswordChangedEmail(resetUser.email, resetUser.name).catch((error) =>
+      console.error("Failed to send password changed email:", error),
+    );
+  }
 };
 
 export const getMe = async (userId: string): Promise<AuthUser> => {

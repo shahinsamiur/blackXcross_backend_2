@@ -12,6 +12,7 @@ import * as caseRepository from "../case/caseRepository.js";
 import { AdminTheoryQuery } from "./theoryTypes.js";
 import * as theoryRepository from "./theoryRepository.js";
 import * as moderationService from "../moderation/moderationService.js";
+import * as emailNotificationService from "../notification/emailNotificationService.js";
 const assertOwner = (
   theory: { userId: string },
   requesterId: string,
@@ -206,6 +207,10 @@ export const deleteTheory = async (
   assertOwner(theory, requesterId, requesterRole);
 
   await theoryRepository.deleteTheory(id);
+
+  if (requesterRole === Role.ADMIN && theory.userId !== requesterId) {
+    void emailNotificationService.contentRemoved(theory.userId, "theory");
+  }
 };
 
 export const removeUpvote = async (id: string, userId: string) => {

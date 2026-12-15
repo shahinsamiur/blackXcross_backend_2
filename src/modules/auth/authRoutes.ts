@@ -10,6 +10,7 @@ import {
   verifyEmailSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  resendVerificationSchema,
 } from "./authValidators.js";
 
 const router = Router();
@@ -116,6 +117,38 @@ router.post(
   "/verify-email",
   validate(verifyEmailSchema),
   authController.verifyEmail,
+);
+
+/**
+ * @openapi
+ * /api/auth/resend-verification:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Resend the verification email
+ *     description: Sends a new verification link if the address is registered and not yet verified. Always responds the same way to avoid email enumeration. Limited to one email per minute per user.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *     responses:
+ *       200:
+ *         description: Request accepted
+ *       400:
+ *         description: Validation error
+ */
+router.post(
+  "/resend-verification",
+  validate(resendVerificationSchema),
+  authController.resendVerification,
 );
 
 /**
