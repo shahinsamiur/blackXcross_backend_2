@@ -16,6 +16,13 @@ const env = {
   refreshTokenExpiresInDays:
     Number(process.env.REFRESH_TOKEN_EXPIRES_IN_DAYS) || 7,
   openaiApiKey: process.env.OPENAI_API_KEY ?? "",
+  resendApiKey: process.env.RESEND_API_KEY ?? "",
+  emailFrom: process.env.EMAIL_FROM ?? "BLACK×CROSS <onboarding@resend.dev>",
+  frontendUrl: (process.env.FRONTEND_URL ?? "http://localhost:3000").replace(
+    /\/$/,
+    "",
+  ),
+  supportEmail: process.env.SUPPORT_EMAIL ?? "",
 };
 
 export default env;

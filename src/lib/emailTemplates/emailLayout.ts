@@ -154,3 +154,8 @@ export const renderEmailLayout = ({
   </table>
 </body>
 </html>`;
+
+export const supportLine = (supportEmail: string): string =>
+  supportEmail
+    ? `contact us at <a href="mailto:${supportEmail}" style="color:#c81e1e;">${supportEmail}</a>`
+    : "contact the support team";

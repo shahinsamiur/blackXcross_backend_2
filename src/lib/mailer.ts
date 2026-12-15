@@ -5,6 +5,12 @@ import { buildVerificationEmail } from "./emailTemplates/verificationEmail.js";
 import { buildPasswordResetEmail } from "./emailTemplates/passwordResetEmail.js";
 import { buildPasswordChangedEmail } from "./emailTemplates/passwordChangedEmail.js";
 import { buildWelcomeEmail } from "./emailTemplates/welcomeEmail.js";
+import { buildAccountSuspendedEmail } from "./emailTemplates/accountSuspendedEmail.js";
+import { buildAccountBannedEmail } from "./emailTemplates/accountBannedEmail.js";
+import { buildCaseUnderReviewEmail } from "./emailTemplates/caseUnderReviewEmail.js";
+import { buildCasePublishedEmail } from "./emailTemplates/casePublishedEmail.js";
+import { buildCaseRejectedEmail } from "./emailTemplates/caseRejectedEmail.js";
+import { buildContentRemovedEmail } from "./emailTemplates/contentRemovedEmail.js";
 
 const resend = env.resendApiKey ? new Resend(env.resendApiKey) : null;
 
@@ -65,4 +71,84 @@ export const sendWelcomeEmail = async (
   name: string,
 ): Promise<void> => {
   await sendEmail(to, buildWelcomeEmail({ name, url: env.frontendUrl }));
+};
+
+export const sendAccountSuspendedEmail = async (
+  to: string,
+  name: string,
+  reason?: string,
+): Promise<void> => {
+  await sendEmail(
+    to,
+    buildAccountSuspendedEmail({ name, reason, supportEmail: env.supportEmail }),
+  );
+};
+
+export const sendAccountBannedEmail = async (
+  to: string,
+  name: string,
+  reason?: string,
+): Promise<void> => {
+  await sendEmail(
+    to,
+    buildAccountBannedEmail({ name, reason, supportEmail: env.supportEmail }),
+  );
+};
+
+export const sendCaseUnderReviewEmail = async (
+  to: string,
+  name: string,
+  caseTitle: string,
+): Promise<void> => {
+  await sendEmail(to, buildCaseUnderReviewEmail({ name, caseTitle }));
+};
+
+export const sendCasePublishedEmail = async (
+  to: string,
+  name: string,
+  caseId: string,
+  caseTitle: string,
+): Promise<void> => {
+  await sendEmail(
+    to,
+    buildCasePublishedEmail({
+      name,
+      caseTitle,
+      caseUrl: `${env.frontendUrl}/cases/${caseId}`,
+    }),
+  );
+};
+
+export const sendCaseRejectedEmail = async (
+  to: string,
+  name: string,
+  caseTitle: string,
+  reason?: string,
+): Promise<void> => {
+  await sendEmail(
+    to,
+    buildCaseRejectedEmail({
+      name,
+      caseTitle,
+      reason,
+      supportEmail: env.supportEmail,
+    }),
+  );
+};
+
+export const sendContentRemovedEmail = async (
+  to: string,
+  name: string,
+  contentType: string,
+  reason?: string,
+): Promise<void> => {
+  await sendEmail(
+    to,
+    buildContentRemovedEmail({
+      name,
+      contentType,
+      reason,
+      supportEmail: env.supportEmail,
+    }),
+  );
 };
