@@ -122,6 +122,11 @@ export type Notification = Prisma.NotificationModel
  */
 export type Report = Prisma.ReportModel
 /**
+ * Model SocialAccount
+ * 
+ */
+export type SocialAccount = Prisma.SocialAccountModel
+/**
  * Model Tag
  * 
  */

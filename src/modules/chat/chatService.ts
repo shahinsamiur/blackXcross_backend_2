@@ -2,7 +2,7 @@ import AppError from "../../shared/utils/AppError.js";
 import { emitToUser } from "../../lib/socket.js";
 import * as chatRepository from "./chatRepository.js";
 import { isUserOnline } from "./chatSocket.js";
-import { ConversationResponse } from "./chatTypes.js";
+import { ContactResponse, ConversationResponse } from "./chatTypes.js";
 import {
   ConversationType,
   NotificationType,
@@ -11,7 +11,7 @@ import {
 import * as notificationService from "../notification/notificationService.js";
 const MESSAGE_PAGE_SIZE = 100;
 const USER_SEARCH_LIMIT = 8;
-const MAX_GROUP_MEMBERS = 50;
+const CONTACTS_LIMIT = 10;
 
 type ConversationRecord = Awaited<
   ReturnType<typeof chatRepository.createConversation>
@@ -533,4 +533,51 @@ export const searchUsers = async (userId: string, query: string) => {
     username: user.username ?? user.name,
     avatar: user.avatar,
   }));
+};
+interface ContactUser {
+  id: string;
+  name: string;
+  username: string | null;
+  avatar: string | null;
+}
+
+const toContact = (
+  user: ContactUser,
+  conversationId: string | null,
+  lastActivityAt: Date | null,
+): ContactResponse => ({
+  id: user.id,
+  username: user.username ?? user.name,
+  avatarUrl: user.avatar,
+  isOnline: isUserOnline(user.id),
+  conversationId,
+  lastActivityAt,
+});
+
+export const getContacts = async (userId: string) => {
+  const [conversations, followed] = await Promise.all([
+    chatRepository.findDirectContactConversations(userId),
+    chatRepository.findFollowingUsers(userId),
+  ]);
+
+  const contacts = new Map<string, ContactResponse>();
+  conversations.forEach(({ id, updatedAt, participants }) => {
+    const user = participants[0]?.user;
+    if (user) contacts.set(user.id, toContact(user, id, updatedAt));
+  });
+  followed.forEach(({ following: user }) => {
+    if (!contacts.has(user.id)) {
+      contacts.set(user.id, toContact(user, null, null));
+    }
+  });
+
+  return [...contacts.values()]
+    .sort(
+      (a, b) =>
+        Number(b.isOnline) - Number(a.isOnline) ||
+        (b.lastActivityAt?.getTime() ?? 0) -
+          (a.lastActivityAt?.getTime() ?? 0) ||
+        a.username.localeCompare(b.username),
+    )
+    .slice(0, CONTACTS_LIMIT);
 };

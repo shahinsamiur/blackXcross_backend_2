@@ -43,3 +43,12 @@ export interface ConversationResponse {
   unreadCount: number;
   updatedAt: Date;
 }
+
+export interface ContactResponse {
+  id: string;
+  username: string;
+  avatarUrl: string | null;
+  isOnline: boolean;
+  conversationId: string | null;
+  lastActivityAt: Date | null;
+}

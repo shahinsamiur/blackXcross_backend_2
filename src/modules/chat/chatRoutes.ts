@@ -180,7 +180,14 @@ router.get(
   chatController.searchUsers,
 );
 
-
+/**
+ * @openapi
+ * /api/conversations/contacts:
+ *   get:
+ *     tags: [Chat]
+ *     summary: Get up to 10 contacts (direct chat partners and followed users), online first
+ */
+router.get("/conversations/contacts", authMiddleware, chatController.getContacts);
 
 router.get(
   "/conversations/community-groups",

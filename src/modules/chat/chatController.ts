@@ -270,3 +270,18 @@ export const joinGroup = async (
     next(error);
   }
 };
+
+
+export const getContacts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const userId = (req as any).user.id;
+    const items = await chatService.getContacts(userId);
+    sendResponse(res, 200, true, "Contacts fetched successfully", { items });
+  } catch (error) {
+    next(error);
+  }
+};

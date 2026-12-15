@@ -67,6 +67,7 @@ export const ModelName = {
   ModerationItem: 'ModerationItem',
   Notification: 'Notification',
   Report: 'Report',
+  SocialAccount: 'SocialAccount',
   Tag: 'Tag',
   Theory: 'Theory',
   TheoryUpvote: 'TheoryUpvote',
@@ -302,6 +303,17 @@ export const ReportScalarFieldEnum = {
 } as const
 
 export type ReportScalarFieldEnum = (typeof ReportScalarFieldEnum)[keyof typeof ReportScalarFieldEnum]
+
+
+export const SocialAccountScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  providerAccountId: 'providerAccountId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type SocialAccountScalarFieldEnum = (typeof SocialAccountScalarFieldEnum)[keyof typeof SocialAccountScalarFieldEnum]
 
 
 export const TagScalarFieldEnum = {

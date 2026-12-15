@@ -265,3 +265,30 @@ export const advanceLastRead = (
     where: { conversationId, userId, lastReadAt: { lt: upTo } },
     data: { lastReadAt: upTo },
   });
+
+
+  const contactUserSelect = {
+  id: true,
+  name: true,
+  username: true,
+  avatar: true,
+};
+
+export const findDirectContactConversations = (userId: string) =>
+  prisma.conversation.findMany({
+    where: { type: "DIRECT", participants: { some: { userId } } },
+    select: {
+      id: true,
+      updatedAt: true,
+      participants: {
+        where: { userId: { not: userId }, user: { status: "ACTIVE" } },
+        select: { user: { select: contactUserSelect } },
+      },
+    },
+  });
+
+export const findFollowingUsers = (userId: string) =>
+  prisma.follow.findMany({
+    where: { followerId: userId, following: { status: "ACTIVE" } },
+    select: { following: { select: contactUserSelect } },
+  });
